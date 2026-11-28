@@ -290,6 +290,16 @@ export default function TrendingPage() {
             </p>
           </div>
         </div>
+        {canBoost && (
+          <button
+            type="button"
+            onClick={() => openBoost(null)}
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-theme-primary to-theme-accent px-4 py-2.5 text-sm font-semibold text-white shadow-lg hover:scale-105 transition-transform"
+          >
+            <Zap className="w-4 h-4" />
+            {t('Продвинуть трек')}
+          </button>
+        )}
       </header>
 
       <div className="mb-6 grid gap-3 sm:grid-cols-3 text-sm">
