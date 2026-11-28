@@ -22,6 +22,7 @@ type Props = {
   onClose: () => void;
   onPurchased: () => void;
   onUploadNew: () => void;
+  userBeats?: TrendingBeat[];
 };
 
 const TIER_META: Record<PromotionKind, { title: string; description: string; icon: typeof Zap }> = {
