@@ -27,6 +27,7 @@ RETURNS TABLE (
   audio_url text,
   data jsonb,
   play_count int,
+  monthly_plays int,  -- ← ДОБАВИТЬ
   likes_count int,
   boost_points int,
   score int,
@@ -41,7 +42,6 @@ AS $$
 BEGIN
   RETURN QUERY
   WITH UniquePlays AS (
-    -- Уникальные прослушивания за 30 дней (для рейтинга)
     SELECT 
       bl.beat_id, 
       COUNT(DISTINCT bl.listener_id)::int as unique_plays
@@ -50,7 +50,6 @@ BEGIN
     GROUP BY bl.beat_id
   ),
   TotalLikes AS (
-    -- ВСЕ лайки за всё время (не обнуляются)
     SELECT 
       bl.beat_id, 
       COUNT(bl.id)::int as total_likes
@@ -58,7 +57,6 @@ BEGIN
     GROUP BY bl.beat_id
   ),
   ActiveBoosts AS (
-    -- Активные бусты
     SELECT 
       beat_id,
       COALESCE(SUM(boost_points), 0)::int as total_boost,
@@ -82,6 +80,7 @@ BEGIN
     b.audio_url,
     b.data,
     COALESCE(up.unique_plays, 0) as play_count,
+    COALESCE(up.unique_plays, 0) as monthly_plays,  -- ← ДОБАВИТЬ (то же значение, т.к. это и есть месячные)
     COALESCE(tl.total_likes, 0) as likes_count,
     COALESCE(ab.total_boost, 0) as boost_points,
     (COALESCE(up.unique_plays, 0) + (COALESCE(tl.total_likes, 0) * 3) + COALESCE(ab.total_boost, 0)) as score,
