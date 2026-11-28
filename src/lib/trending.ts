@@ -30,6 +30,7 @@ export type TrendingBeat = {
   audio_url: string | null;
   data: { tracks?: SavedTrack[]; bpm?: number; bars?: number } | null;
   play_count: number;
+  monthly_plays?: number;
   likes_count: number;
   boost_points: number;
   score: number;
