@@ -336,31 +336,40 @@ export default function ProfilePage({
       setCommentError(t('Нужно') + ' ' + PROFILE_COMMENT_COST_COINS + ' ' + t('монет') + '. ' + t('У вас') + ' ' + profile.coins + '.');
       return;
     }
+
     setPostingComment(true);
     setCommentError(null);
-    const { data, error } = await supabase.from('profile_comments').insert({
+
+  // Используем атомарный RPC
+    const { data, error } = await supabase.rpc('post_profile_comment', {
+      p_profile_user_id: viewedProfile.id,
+      p_content: commentText.trim(),
+      p_coins_spent: PROFILE_COMMENT_COST_COINS,
+    });
+
+    if (error || !data?.ok) {
+      const reason = data?.reason;
+      setCommentError(
+        reason === 'insufficient' ? t('Недостаточно монет') :
+        t('Не удалось опубликовать комментарий')
+      );
+      setPostingComment(false);
+      return;
+    }
+
+    await refreshProfile();
+  
+  // Добавляем комментарий в список
+    const newComment: ProfileComment = {
+      id: data.comment_id,
       profile_user_id: viewedProfile.id,
       author_id: profile.id,
       content: commentText.trim(),
       coins_spent: PROFILE_COMMENT_COST_COINS,
-    }).select('*').single();
-    if (error) {
-      setCommentError(t('Не удалось опубликовать комментарий'));
-      setPostingComment(false);
-      return;
-    }
-    const { error: chargeError } = await supabase.rpc('change_coins', {
-      p_amount: -PROFILE_COMMENT_COST_COINS,
-      p_reason: `Комментарий на профиле ${viewedProfile.username}`,
-    });
-    if (chargeError) {
-      await supabase.from('profile_comments').delete().eq('id', (data as ProfileComment).id).eq('author_id', profile.id);
-      setCommentError(t('Недостаточно монет или операция недоступна'));
-      setPostingComment(false);
-      return;
-    }
-    await refreshProfile();
-    setProfileComments((prev) => [data as ProfileComment, ...prev]);
+      created_at: new Date().toISOString(),
+    };
+  
+    setProfileComments((prev) => [newComment, ...prev]);
     setCommentAuthors((prev) => ({ ...prev, [profile.id]: profile }));
     setCommentText('');
     setPostingComment(false);
