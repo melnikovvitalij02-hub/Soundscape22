@@ -253,7 +253,9 @@ AS $$
 DECLARE
   v_listener UUID := auth.uid();
   v_last_listen TIMESTAMP WITH TIME ZONE;
-  v_one_month_ago TIMESTAMP WITH TIME ZONE;
+  v_author UUID;
+  v_author_premium BOOLEAN;
+  v_reward INT := 1; -- 1 гем за уникальное прослушивание
 BEGIN
   IF v_listener IS NULL THEN
     RETURN jsonb_build_object('counted', false);
@@ -273,7 +275,20 @@ BEGIN
     -- Увеличиваем play_count в beats
     UPDATE beats SET play_count = play_count + 1 WHERE id = p_beat_id;
 
-    RETURN jsonb_build_object('counted', true);
+    -- Начисляем гемы автору, если у него Premium
+    SELECT user_id, is_premium INTO v_author, v_author_premium 
+    FROM beats b 
+    JOIN profiles p ON b.user_id = p.id 
+    WHERE b.id = p_beat_id;
+
+    IF v_author IS NOT NULL AND v_author_premium THEN
+      UPDATE profiles
+      SET donate_coins = donate_coins + v_reward,
+          updated_at = NOW()
+      WHERE id = v_author;
+    END IF;
+
+    RETURN jsonb_build_object('counted', true, 'author_rewarded', v_author_premium);
   ELSE
     -- Уже слушал в течение последнего месяца
     RETURN jsonb_build_object('counted', false);
