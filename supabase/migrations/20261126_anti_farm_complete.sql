@@ -683,3 +683,67 @@ WHERE listened_at >= NOW() - INTERVAL '30 days';
 CREATE INDEX IF NOT EXISTS idx_beat_likes_month
 ON beat_likes (beat_id, created_at)
 WHERE DATE_TRUNC('month', created_at)::date = DATE_TRUNC('month', NOW())::date;
+
+CREATE TABLE IF NOT EXISTS beat_listens (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  beat_id UUID NOT NULL REFERENCES beats(id) ON DELETE CASCADE,
+  listener_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  listened_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  UNIQUE(beat_id, listener_id, listened_at)
+);
+
+CREATE INDEX IF NOT EXISTS idx_beat_listens_beat ON beat_listens(beat_id);
+CREATE INDEX IF NOT EXISTS idx_beat_listens_listener ON beat_listens(listener_id);
+CREATE INDEX IF NOT EXISTS idx_beat_listens_time ON beat_listens(listened_at);
+
+CREATE OR REPLACE FUNCTION get_monthly_play_count_batch(p_beat_ids UUID[])
+RETURNS TABLE(beat_id UUID, monthly_plays INT)
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT bl.beat_id, COUNT(DISTINCT bl.listener_id)::INT as monthly_plays
+  FROM beat_listens bl
+  WHERE bl.beat_id = ANY(p_beat_ids)
+    AND bl.listened_at >= NOW() - INTERVAL '30 days'
+  GROUP BY bl.beat_id;
+$$;
+
+GRANT EXECUTE ON FUNCTION get_monthly_play_count_batch(UUID[]) TO authenticated;
+
+-- Функция начисления гемов автору за уникальное прослушивание
+-- Вызывается после успешного record_unique_play_30d
+CREATE OR REPLACE FUNCTION reward_author_for_listen(p_beat_id UUID)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_author UUID;
+  v_author_premium BOOLEAN;
+  v_reward INT := 1; -- 1 гем за уникальное прослушивание (можно изменить)
+BEGIN
+  -- Получаем автора бита
+  SELECT user_id INTO v_author FROM beats WHERE id = p_beat_id;
+  IF v_author IS NULL THEN
+    RETURN jsonb_build_object('ok', false, 'reason', 'beat_not_found');
+  END IF;
+
+  -- Проверяем, есть ли у автора Premium
+  SELECT is_premium INTO v_author_premium FROM profiles WHERE id = v_author;
+  IF NOT v_author_premium THEN
+    RETURN jsonb_build_object('ok', false, 'reason', 'no_premium');
+  END IF;
+
+  -- Начисляем гемы автору
+  UPDATE profiles
+  SET donate_coins = donate_coins + v_reward,
+      updated_at = NOW()
+  WHERE id = v_author;
+
+  RETURN jsonb_build_object('ok', true, 'rewarded', v_reward);
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION reward_author_for_listen(UUID) TO authenticated;
