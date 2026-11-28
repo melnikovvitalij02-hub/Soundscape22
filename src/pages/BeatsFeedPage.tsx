@@ -975,7 +975,12 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
                       <div className="flex items-center gap-2 text-xs text-theme-muted">
                         <span className="px-2 py-0.5 rounded-md bg-theme-surface2">{t(beat.genre)}</span>
                         <span className="font-mono">{beat.bpm} BPM</span>
-                        <span>· {beat.play_count || 0} ▶</span>
+                        <span className="flex items-center gap-1" title={`${beat.monthly_plays || 0} прослушиваний за месяц`}>
+                        <span>{beat.play_count || 0} ▶</span>
+                        {beat.monthly_plays !== undefined && beat.monthly_plays > 0 && (
+                          <span className="text-[10px] text-theme-primary/70">({beat.monthly_plays}/мес)</span>
+                        )}
+                        </span>
                       </div>
                       {/* 3-dot menu for own beats */}
                       {ownBeat && (
