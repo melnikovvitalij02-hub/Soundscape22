@@ -384,25 +384,40 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
     if (fetchedBeats.length === 0) return [];
 
     // Получаем уникальные счётчики прослушиваний
+    // Получаем уникальные счётчики прослушиваний (за всё время)
     const { data: uniqueCounts, error: ucError } = await supabase.rpc('get_unique_play_count_batch', {
       p_beat_ids: fetchedBeats.map((b) => b.id),
     });
 
     if (ucError) {
       console.error('get_unique_play_count_batch error', ucError);
-      // Если RPC упал — возвращаем биты со стандартным play_count
     }
 
-    // Маппим уникальные счётчики в Map для быстрого доступа
+// Получаем месячные прослушивания (за 30 дней)
+    const { data: monthlyCounts, error: mcError } = await supabase.rpc('get_monthly_play_count_batch', {
+      p_beat_ids: fetchedBeats.map((b) => b.id),
+    });
+
+    if (mcError) {
+      console.error('get_monthly_play_count_batch error', mcError);
+    }
+
+// Маппим счётчики в Map
     const uniqueMap = new Map<string, number>();
     (uniqueCounts ?? []).forEach((r: { beat_id: string; unique_plays: number }) => {
       uniqueMap.set(r.beat_id, r.unique_plays);
     });
 
-    // Заменяем play_count на уникальный счётчик
+    const monthlyMap = new Map<string, number>();
+    (monthlyCounts ?? []).forEach((r: { beat_id: string; monthly_plays: number }) => {
+      monthlyMap.set(r.beat_id, r.monthly_plays);
+    });
+
+// Заменяем play_count и добавляем monthly_plays
     const beatsWithUniquePlays = fetchedBeats.map((beat) => ({
       ...beat,
       play_count: uniqueMap.get(beat.id) ?? 0,
+      monthly_plays: monthlyMap.get(beat.id) ?? 0,
     }));
 
     // Получаем авторов
