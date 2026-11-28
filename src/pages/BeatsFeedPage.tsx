@@ -846,6 +846,11 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
 
   return (
     <div className="space-y-6">
+      {ownBeat && profile?.is_premium && (
+  <span className="text-[10px] text-theme-success" title="Гемы за прослушивания">
+    💎 {beat.monthly_plays || 0} гем/мес
+  </span>
+)}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-theme-text flex items-center gap-2">
