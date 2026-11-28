@@ -302,7 +302,7 @@ export default function TrendingPage() {
         )}
       </header>
 
-      <div className="mb-6 grid gap-3 sm:grid-cols-3 text-sm margin: 0 auto">
+      <div className="mb-6 grid gap-3 sm:grid-cols-2 text-sm">
         <div className="rounded-xl border border-theme-border bg-theme-surface p-3">
           <p className="font-medium text-theme-text">{t('Как считается рейтинг')}</p>
           <p className="text-theme-muted mt-1">{t('Прослушивания + лайки x3 + очки буста')}</p>
