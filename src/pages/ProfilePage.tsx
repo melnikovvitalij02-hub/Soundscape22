@@ -255,12 +255,16 @@ export default function ProfilePage({
   };
 
   const toggleBeatVisibility = async (beatId: string, currentPublic: boolean) => {
-    const { error } = await supabase.from('beats').update({ is_public: !currentPublic }).eq('id', beatId).eq('user_id', profile?.id);
-    if (!error) {
-      setUserBeats((prev) => prev.map((b) => b.id === beatId ? { ...b, is_public: !currentPublic } : b));
-      showMessage(currentPublic ? t('Трек скрыт из публичного доступа') : t('Трек снова доступен публике'));
-      setMenuOpenBeatId(null);
+    const { data, error } = await supabase.rpc('toggle_beat_visibility', { p_beat_id: beatId });
+  
+    if (error || !data?.ok) {
+      showMessage(t('Не удалось изменить видимость трека'));
+      return;
     }
+  
+    setUserBeats((prev) => prev.map((b) => b.id === beatId ? { ...b, is_public: data.is_public } : b));
+    showMessage(data.is_public ? t('Трек снова доступен публике') : t('Трек скрыт из публичного доступа'));
+    setMenuOpenBeatId(null);
   };
 
   const renameBeat = async () => {
