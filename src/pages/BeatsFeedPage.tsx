@@ -862,11 +862,6 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
         >
           <TrendingUp className="w-4 h-4" /> {t('Создать бит')}
         </button>
-        {isOwnBeat && profile?.is_premium && (
-          <span className="text-[10px] text-theme-success" title="Гемы за прослушивания">
-            💎 {beat.monthly_plays || 0} гем/мес
-          </span>
-        )}
       </div>
 
       {/* Filters */}
