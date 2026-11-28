@@ -51,6 +51,7 @@ export default function TrendingBoostModal({ initialBeatId = null, onClose, onPu
   const [selectedKind, setSelectedKind] = useState<PromotionKind | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [purchaseError, setPurchaseError] = useState<string | null>(null);
+  const [selectedBeatId, setSelectedBeatId] = useState<string | null>(initialBeatId);
 
   const selectedOption: PromotionOption | null =
     PROMOTION_OPTIONS.find((option) => option.kind === selectedKind) ?? null;
