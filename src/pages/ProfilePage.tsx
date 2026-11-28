@@ -269,11 +269,19 @@ export default function ProfilePage({
 
   const renameBeat = async () => {
     if (!profile || !renamingBeat || !renameValue.trim()) return;
-    const { error } = await supabase.from('beats').update({ title: renameValue.trim() }).eq('id', renamingBeat.id).eq('user_id', profile.id);
-    if (!error) {
-      setUserBeats((prev) => prev.map((b) => (b.id === renamingBeat.id ? { ...b, title: renameValue.trim() } : b)));
-      showMessage(t('Трек переименован'));
+  
+    const { data, error } = await supabase.rpc('rename_beat', {
+      p_beat_id: renamingBeat.id,
+      p_new_title: renameValue.trim(),
+    });
+  
+    if (error || !data?.ok) {
+      showMessage(t('Не удалось переименовать трек'));
+      return;
     }
+  
+    setUserBeats((prev) => prev.map((b) => (b.id === renamingBeat.id ? { ...b, title: renameValue.trim() } : b)));
+    showMessage(t('Трек переименован'));
     setRenamingBeat(null);
     setRenameValue('');
     setMenuOpenBeatId(null);
