@@ -417,6 +417,7 @@ export default function TrendingPage() {
           initialBeatId={boostBeatId}
           onClose={() => setBoostOpen(false)}
           onPurchased={loadBeats}
+          userBeats={beats.filter(b => b.creator_id === profile?.id)}
           onUploadNew={() => {
             setBoostOpen(false);
             setUploadOpen(true);
