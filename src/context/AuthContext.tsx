@@ -250,11 +250,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
     if (!session?.user) return;
-    const { error } = await supabase
-      .from('profiles')
-      .update(updates)
-      .eq('id', session.user.id);
-    if (!error) await refreshProfile();
+
+  // Используем RPC вместо прямого UPDATE
+   const { data, error } = await supabase.rpc('update_profile_safe', {
+      p_username: updates.username || profile?.username,
+      p_bio: updates.bio || profile?.bio || '',
+      p_avatar_url: updates.avatar_url || profile?.avatar_url || '',
+    });
+
+    if (error) {
+      console.error('updateProfile error:', error);
+      return;
+    }
+
+    if (data?.ok) {
+      await refreshProfile();
+    } else {
+      const reason = data?.reason;
+      if (reason === 'username_taken') {
+        throw new Error('Этот ник уже занят');
+      } else if (reason === 'invalid_username') {
+        throw new Error('Ник должен быть от 2 до 20 символов');
+      } else if (reason === 'username_no_spaces') {
+        throw new Error('В нике нельзя использовать пробелы');
+      } else {
+        throw new Error('Не удалось обновить профиль');
+      }
+    }
   };
 
   const addXp = async (amount: number) => {
