@@ -42,7 +42,7 @@ const AVAILABILITY_ERRORS: Record<string, string> = {
   insufficient: 'Недостаточно Gem. Пополните баланс донат-монет',
 };
 
-export default function TrendingBoostModal({ initialBeatId = null, onClose, onPurchased, onUploadNew }: Props) {
+export default function TrendingBoostModal({ initialBeatId = null, onClose, onPurchased, onUploadNew, userBeats = [] }: Props) {
   const { profile, refreshProfile } = useAuth();
   const { t } = useLocale();
   const [ownBeats, setOwnBeats] = useState<OwnBeat[]>([]);
