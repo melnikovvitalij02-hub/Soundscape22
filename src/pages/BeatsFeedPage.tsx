@@ -315,17 +315,27 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
       }
     }
 
-    supabase
-      .from('beats')
-      .update({ play_count: (beat.play_count || 0) + 1 })
-      .eq('id', beat.id)
-      .then(() => {
+    // Уникальное прослушивание за 30 дней (для рейтинга и статистики)
+    if (profile && !isGuest) {
+      const { data: playData } = await supabase.rpc('record_unique_play_30d', {
+        p_beat_id: beat.id,
+      });
+  
+      if (playData?.counted) {
+    // Увеличиваем play_count только если прослушивание уникальное
         setBeats((prev) =>
           prev.map((b) => (b.id === beat.id ? { ...b, play_count: (b.play_count || 0) + 1 } : b))
         );
-      });
+      }
+    } else {
+  // Для гостей — просто увеличиваем счётчик
+      supabase
+        .from('beats')
+        .update({ play_count: (beat.play_count || 0) + 1 })
+        .eq('id', beat.id);
+    }
 
-    // XP за прослушивание — уникальность навсегда (один бит = один раз)
+// XP за прослушивание — уникальность навсегда (один бит = один раз)
     if (profile && !isGuest) {
       const { data } = await supabase.rpc('claim_beat_xp', {
         p_beat_id: beat.id,
