@@ -27,7 +27,7 @@ RETURNS TABLE (
   audio_url text,
   data jsonb,
   play_count int,
-  monthly_plays int,  -- ← ДОБАВИТЬ
+  monthly_plays int,
   likes_count int,
   boost_points int,
   score int,
@@ -80,7 +80,7 @@ BEGIN
     b.audio_url,
     b.data,
     COALESCE(up.unique_plays, 0) as play_count,
-    COALESCE(up.unique_plays, 0) as monthly_plays,  -- ← ДОБАВИТЬ (то же значение, т.к. это и есть месячные)
+    COALESCE(up.unique_plays, 0) as monthly_plays,
     COALESCE(tl.total_likes, 0) as likes_count,
     COALESCE(ab.total_boost, 0) as boost_points,
     (COALESCE(up.unique_plays, 0) + (COALESCE(tl.total_likes, 0) * 3) + COALESCE(ab.total_boost, 0)) as score,
