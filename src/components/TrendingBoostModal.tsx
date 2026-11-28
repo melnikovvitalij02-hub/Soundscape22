@@ -149,7 +149,7 @@ export default function TrendingBoostModal({ initialBeatId = null, onClose, onPu
           ) : beatsError ? (
             <p className="text-sm text-theme-danger py-4">{t('Не удалось загрузить ваши биты')}</p>
           ) : ownBeats.length === 0 ? (
-            <p className="text-sm text-theme-muted py-4">{t('У вас пока нет битов в рейтинге. Загрузите MP3, чтобы продвинуть его')}</p>
+            <p className="text-sm text-theme-muted py-4">{t('У вас пока нет битов в рейтинге.')}</p>
           ) : (
             <ul className="space-y-2 max-h-48 overflow-y-auto pr-1">
               {ownBeats.map((beat) => {
@@ -181,15 +181,6 @@ export default function TrendingBoostModal({ initialBeatId = null, onClose, onPu
                 );
               })}
             </ul>
-          )}
-          {!loadingBeats && !beatsError && (
-            <button
-              type="button"
-              onClick={onUploadNew}
-              className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-theme-primary hover:text-theme-primary-hover transition-colors"
-            >
-              <Upload className="w-4 h-4" /> {t('Загрузить новый MP3')}
-            </button>
           )}
         </section>
 
