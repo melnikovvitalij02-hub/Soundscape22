@@ -25,7 +25,7 @@ export default function TrendingPage() {
   const [now, setNow] = useState(() => Date.now());
   const [boostOpen, setBoostOpen] = useState(false);
   const [boostBeatId, setBoostBeatId] = useState<string | null>(null);
-  const [uploadOpen, setUploadOpen] = useState(false);
+  //const [uploadOpen, setUploadOpen] = useState(false);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const audioElRef = useRef<HTMLAudioElement | null>(null);
