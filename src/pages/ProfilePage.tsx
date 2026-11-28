@@ -302,11 +302,16 @@ export default function ProfilePage({
 
   const deleteBeat = async (beatId: string) => {
     if (!confirm(t('Удалить трек навсегда?'))) return;
-    const { error } = await supabase.from('beats').delete().eq('id', beatId).eq('user_id', profile?.id);
-    if (!error) {
-      setUserBeats((prev) => prev.filter((b) => b.id !== beatId));
-      showMessage(t('Трек удалён'));
+  
+    const { data, error } = await supabase.rpc('delete_beat', { p_beat_id: beatId });
+  
+    if (error || !data?.ok) {
+      showMessage(t('Не удалось удалить трек'));
+      return;
     }
+  
+    setUserBeats((prev) => prev.filter((b) => b.id !== beatId));
+    showMessage(t('Трек удалён'));
   };
 
   const loadProfileComments = useCallback(async (uid: string) => {
