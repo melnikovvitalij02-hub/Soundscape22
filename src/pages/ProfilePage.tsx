@@ -195,8 +195,13 @@ export default function ProfilePage({
   }, [searchQuery, profile]);
 
   const handleSave = async () => {
-    await updateProfile({ username, bio, avatar_url: avatarUrl || null });
-    setEditing(false);
+    try {
+      await updateProfile({ username, bio, avatar_url: avatarUrl || null });
+      setEditing(false);
+      showMessage(t('Профиль обновлён'));
+    } catch (err: any) {
+      showMessage(err.message || t('Ошибка при сохранении'));
+    }
   };
 
   const searchUsers = async () => {
