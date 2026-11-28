@@ -141,7 +141,30 @@ export default function TrendingBoostModal({ initialBeatId = null, onClose, onPu
             <X className="w-5 h-5" />
           </button>
         </div>
-
+        {userBeats && userBeats.length > 0 && (
+          <section className="mb-6">
+            <label className="block text-sm font-medium text-theme-text mb-2">
+              {t('Выберите трек для продвижения')}
+            </label>
+            <select
+              value={selectedBeatId || ''}
+              onChange={(e) => setSelectedBeatId(e.target.value || null)}
+              className="w-full px-3 py-2 bg-theme-surface2 border border-theme-border rounded-lg text-theme-text text-sm focus:outline-none focus:border-theme-primary"
+            >
+              <option value="">{t('Выберите трек')}</option>
+              {userBeats.map((beat) => (
+                <option key={beat.beat_id} value={beat.beat_id}>
+                  {beat.title} {beat.rank_position ? `(#${beat.rank_position})` : ''}
+                </option>
+              ))}
+            </select>
+            {selectedBeatId && (
+              <p className="text-xs text-theme-muted mt-2">
+                {t('Текущая позиция')}: {userBeats.find(b => b.beat_id === selectedBeatId)?.rank_position || t('Не в топе 150')}
+              </p>
+            )}
+          </section>
+        )}
         <section className="mb-6">
           <h3 className="text-sm font-medium text-theme-text mb-3">{t('1. Ваш трек')}</h3>
           {loadingBeats ? (
