@@ -255,7 +255,7 @@ DECLARE
   v_last_listen TIMESTAMP WITH TIME ZONE;
   v_author UUID;
   v_author_premium BOOLEAN;
-  v_reward INT := 1; -- 1 гем за уникальное прослушивание
+  v_reward FLOAT := 0.5; -- 1 гем за уникальное прослушивание
 BEGIN
   IF v_listener IS NULL THEN
     RETURN jsonb_build_object('counted', false);
