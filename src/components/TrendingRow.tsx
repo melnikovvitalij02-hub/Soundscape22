@@ -97,8 +97,13 @@ export default function TrendingRow({ beat, index, now, playing, isOwn, isLiked,
       <div className="flex sm:flex-col items-center sm:items-end gap-2 sm:gap-1 text-xs text-theme-muted flex-shrink-0">
         <span className="text-base font-semibold text-theme-text">{beat.score}</span>
         <span className="hidden sm:inline">{t('рейтинг')}</span>
-        <span className="flex items-center gap-2">
-          <span>{beat.play_count} {t('прослуш.')}</span>
+        <div className="flex flex-col items-end gap-0.5">
+          <span className="flex items-center gap-1">
+            <span>{beat.play_count} {t('прослуш.')}</span>
+            <span className="text-[10px] text-theme-primary/70" title="За месяц">
+              ({beat.monthly_plays || 0}/мес)
+            </span>
+          </span>
           <button
             type="button"
             onClick={() => onToggleLike(beat.beat_id)}
@@ -111,7 +116,7 @@ export default function TrendingRow({ beat, index, now, playing, isOwn, isLiked,
             <Heart className="w-3 h-3" fill={isLiked ? 'currentColor' : 'none'} />
             <span className="text-xs font-medium">{beat.likes_count}</span>
           </button>
-        </span>
+        </div>
       </div>
 
       {isOwn && (
