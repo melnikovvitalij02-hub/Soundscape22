@@ -43,6 +43,7 @@ type Beat = {
   audio_url: string | null;
   cover_url: string | null;
   play_count: number;
+  monthly_plays?: number;
   created_at: string;
   is_public?: boolean;
   download_price?: number | null;
