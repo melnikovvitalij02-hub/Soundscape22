@@ -194,19 +194,28 @@ export default function ShopPage() {
   };
 
   const handleEquipAvatar = async (item: AvatarShopItem) => {
-    if (!profile || isGuest || !ownedAvatars.includes(item.id)) return;
+    if (!profile || isGuest) return;
     setEquipping(item.id);
-    const { error } = await supabase
-      .from('profiles')
-      .update({ avatar_url: item.image_url })
-      .eq('id', profile.id);
-    if (error) {
-      setEquipping(null);
-      showMessage(t('Не удалось установить аватар'));
+
+  // Используем RPC с проверкой покупки на сервере
+    const { data, error } = await supabase.rpc('equip_avatar_from_shop', {
+      p_avatar_shop_item_id: item.id,
+    });
+
+    setEquipping(null);
+
+    if (error || !data?.ok) {
+      const reason = data?.reason;
+      showMessage(
+        reason === 'not_owned' ? t('Сначала купите этот аватар') :
+        reason === 'invalid_url' ? t('Недопустимый URL аватара') :
+        reason === 'item_not_found' ? t('Аватар не найден') :
+        t('Не удалось установить аватар')
+      );
       return;
     }
+
     await refreshProfile();
-    setEquipping(null);
     showMessage(t('Аватар установлен!'));
   };
 
