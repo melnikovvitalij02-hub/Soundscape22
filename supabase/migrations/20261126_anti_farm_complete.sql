@@ -228,6 +228,7 @@ GRANT EXECUTE ON FUNCTION claim_like_xp(UUID) TO authenticated;
 -- 4. Функция record_unique_play_30d — уникальность прослушивания
 --    за 30 дней для рейтинга Горящих треков
 -- ============================================================
+-- Обновляем функцию record_unique_play_30d
 CREATE OR REPLACE FUNCTION record_unique_play_30d(p_beat_id UUID)
 RETURNS JSONB
 LANGUAGE plpgsql
@@ -236,32 +237,32 @@ SET search_path = public
 AS $$
 DECLARE
   v_listener UUID := auth.uid();
-  v_recent BOOLEAN;
+  v_last_listen TIMESTAMP WITH TIME ZONE;
+  v_one_month_ago TIMESTAMP WITH TIME ZONE;
 BEGIN
   IF v_listener IS NULL THEN
     RETURN jsonb_build_object('counted', false);
   END IF;
 
-  -- Проверяем, слушал ли уже этот бит за последние 30 дней
-  SELECT EXISTS (
-    SELECT 1 FROM beat_listens
-    WHERE beat_id = p_beat_id
-      AND listener_id = v_listener
-      AND listened_at >= NOW() - INTERVAL '30 days'
-  ) INTO v_recent;
+  -- Получаем дату последнего прослушивания этого бита этим пользователем
+  SELECT MAX(listened_at) INTO v_last_listen
+  FROM beat_listens
+  WHERE beat_id = p_beat_id AND listener_id = v_listener;
 
-  IF v_recent THEN
+  -- Если никогда не слушал или последнее прослушивание было больше месяца назад
+  IF v_last_listen IS NULL OR v_last_listen < NOW() - INTERVAL '30 days' THEN
+    -- Записываем новое прослушивание
+    INSERT INTO beat_listens (beat_id, listener_id, listened_at)
+    VALUES (p_beat_id, v_listener, NOW());
+
+    -- Увеличиваем play_count в beats
+    UPDATE beats SET play_count = play_count + 1 WHERE id = p_beat_id;
+
+    RETURN jsonb_build_object('counted', true);
+  ELSE
+    -- Уже слушал в течение последнего месяца
     RETURN jsonb_build_object('counted', false);
   END IF;
-
-  -- Записываем новое прослушивание
-  INSERT INTO beat_listens (beat_id, listener_id, listened_at)
-  VALUES (p_beat_id, v_listener, NOW());
-
-  -- Увеличиваем play_count в beats (для отображения)
-  UPDATE beats SET play_count = play_count + 1 WHERE id = p_beat_id;
-
-  RETURN jsonb_build_object('counted', true);
 END;
 $$;
 
