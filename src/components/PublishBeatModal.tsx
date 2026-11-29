@@ -189,7 +189,7 @@ export default function PublishBeatModal({ onClose, onPublished, composerData }:
           <label className="grid gap-1.5"><span className="text-sm font-medium text-theme-text">{t('Кто может скачивать')}</span>
             <select value={downloadAccess} disabled={submitting} onChange={(e) => setDownloadAccess(e.target.value as any)} className={inputCls}>
               <option value="premium">{t('Только Premium')}</option>
-              <option value="paid">{t('За плату (Gem / Coin)')}</option>
+              <option value="paid">{t('За плату Gem')}</option>
               <option value="nobody">{t('Никто')}</option>
             </select></label>
           {downloadAccess === 'paid' && (
