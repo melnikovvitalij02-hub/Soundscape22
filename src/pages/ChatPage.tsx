@@ -81,18 +81,9 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
     setLoading(false);
   }, []);
 
-  const fetchStickers = useCallback(async () => {
-    const [stickersRes, ownedRes] = await Promise.all([
-      supabase.from('stickers').select('*').order('price_coins'),
-      profile ? supabase.from('user_stickers').select('sticker_id').eq('user_id', profile.id) : Promise.resolve({ data: [], error: null }),
-    ]);
-    if (stickersRes.data) setStickers(stickersRes.data as Sticker[]);
-    if (ownedRes.data) setOwnedStickerIds(new Set((ownedRes.data as { sticker_id: string }[]).map((s) => s.sticker_id)));
-  }, [profile]);
 
   useEffect(() => {
     fetchMessages();
-    fetchStickers();
 
     const channel = supabase
       .channel('chat-messages')
@@ -120,7 +111,7 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
       .subscribe();
 
     return () => { supabase.removeChannel(channel); };
-  }, [fetchMessages, fetchStickers]);
+  }, [fetchMessages]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -289,31 +280,9 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
     await addXp(5);
   };
 
-  const buySticker = async (sticker: Sticker) => {
-    if (!profile) return;
-    if (ownedStickerIds.has(sticker.id)) return;
-    if (profile.coins < sticker.price_coins) return;
-    const { error: buyError } = await supabase
-      .from('user_stickers')
-      .insert({ user_id: profile.id, sticker_id: sticker.id });
-    if (buyError) {
-      setError(tRef.current('Не удалось купить стикер.'));
-      return;
-    }
-    await addCoins(-sticker.price_coins);
-    await logCoinTransaction(sticker.price_coins, 'sticker_purchase', `${tRef.current('Стикер')}: ${sticker.name}`);
-    setOwnedStickerIds((prev) => new Set([...prev, sticker.id]));
-  };
-
   const formatTime = (ts: string) => {
     const date = new Date(ts);
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  };
-
-  const getStickerEmoji = (stickerId: string | null | undefined) => {
-    if (!stickerId) return null;
-    const s = stickers.find((st) => st.id === stickerId);
-    return s?.emoji || null;
   };
 
   return (
