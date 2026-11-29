@@ -315,7 +315,7 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
               const isOwn = msg.user_id === profile?.id;
               const isPending = msg.id.startsWith('temp-');
               const justSent = msg.id === lastSentId;
-              const isSticker = msg.sticker_id;
+              //const isSticker = msg.sticker_id;
               //const stickerEmoji = getStickerEmoji(msg.sticker_id);
               return (
                 <div key={msg.id} className={`flex gap-2 ${isOwn ? 'flex-row-reverse' : 'flex-row'}`}>
@@ -335,16 +335,9 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
                         isOwn
                           ? 'chat-bubble-own rounded-tr-sm'
                           : 'chat-bubble-other rounded-tl-sm'
-                      } ${isPending ? 'opacity-60' : ''} ${isSticker ? 'bg-transparent p-0' : ''}`}
+                      } ${isPending ? 'opacity-60' : ''}`}
                     >
-                      {isSticker ? (
-                        <span className="text-4xl">{msg.content}</span>
-                      ) : msg.voice_path ? (
-                        <VoiceMessagePlayer path={msg.voice_path} duration={msg.voice_duration ?? 0} isMine={isOwn} />
-                      ) : (
-                        <p className="break-words">{msg.content}</p>
-                      )}
-                      {isOwn && !isPending && justSent && !isSticker && (
+                      {isOwn && !isPending && justSent && (
                         <div className="flex items-center justify-end gap-1 mt-0.5">
                           <Check className="w-3 h-3 text-white/70" />
                           <span className="text-[10px] text-white/70">{t('Отправлено')}</span>
