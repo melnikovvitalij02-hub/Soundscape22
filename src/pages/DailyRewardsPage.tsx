@@ -124,10 +124,8 @@ export default function DailyRewardsPage() {
 
   // For display: show which days are "filled" based on streak
   const filledDays = alreadyClaimedToday
-    ? currentStreakDay % 7 === 0
-      ? 7
-      : currentStreakDay % 7
-    : nextDayIndex % 7;
+    ? (currentStreakDay % 7 === 0 ? 7 : currentStreakDay % 7)
+    : (currentStreakDay % 7 === 0 ? 7 : currentStreakDay % 7);
 
   return (
     <div className="space-y-6">
