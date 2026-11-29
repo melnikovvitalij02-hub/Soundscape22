@@ -389,54 +389,55 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
       .order('created_at', { ascending: false })
       .range(from, to);
 
-    const { data: monthlyCounts } = await supabase.rpc('get_monthly_play_count_batch', {
-      p_beat_ids: fetchedBeats.map((b) => b.id),
-    });
-    const monthlyMap = new Map<string, number>();
-    (monthlyCounts ?? []).forEach((r: { beat_id: string; monthly_plays: number }) => {
-      monthlyMap.set(r.beat_id, r.monthly_plays);
-    });
-
-    const beatsWithUniquePlays = fetchedBeats.map((beat) => ({
-      ...beat,
-      play_count: uniqueMap.get(beat.id) ?? 0,
-      monthly_plays: monthlyMap.get(beat.id) ?? 0,
-    }));
-
-    // Обработка ошибок ДО использования data
+  // Обработка ошибок ДО использования data
     if (error) {
       console.error('fetchBeats error', error);
       return [];
     }
 
+  // 1. СНАЧАЛА объявляем fetchedBeats
     const fetchedBeats = (data || []) as Beat[];
     if (fetchedBeats.length === 0) return [];
 
-    // Получаем уникальные счётчики прослушиваний
-    // Получаем уникальные счётчики прослушиваний (за всё время)
+  // 2. ПОТОМ получаем уникальные счётчики
     const { data: uniqueCounts, error: ucError } = await supabase.rpc('get_unique_play_count_batch', {
       p_beat_ids: fetchedBeats.map((b) => b.id),
     });
 
     if (ucError) {
-      console.error('get_unique_play_count_batch error', ucError);
+      console.error('get_unique_play_count_batch error:', ucError);
     }
 
+  // 3. ПОТОМ получаем месячные прослушивания
+    const { data: monthlyCounts, error: mcError } = await supabase.rpc('get_monthly_play_count_batch', {
+      p_beat_ids: fetchedBeats.map((b) => b.id),
+    });
 
     if (mcError) {
-      console.error('get_monthly_play_count_batch error', mcError);
+      console.error('get_monthly_play_count_batch error:', mcError);
     }
 
-// Маппим счётчики в Map
+  // 4. Маппим счётчики в Map
     const uniqueMap = new Map<string, number>();
     (uniqueCounts ?? []).forEach((r: { beat_id: string; unique_plays: number }) => {
       uniqueMap.set(r.beat_id, r.unique_plays);
     });
 
+    const monthlyMap = new Map<string, number>();
+    (monthlyCounts ?? []).forEach((r: { beat_id: string; monthly_plays: number }) => {
+      monthlyMap.set(r.beat_id, r.monthly_plays);
+    });
 
-    // Получаем авторов
-    const userIds = [...new Set(beatsWithUniquePlays.map((beat) => beat.user_id))];
-    if (userIds.length === 0) return beatsWithUniquePlays;
+  // 5. Создаём биты со статистикой
+    const beatsWithStats = fetchedBeats.map((beat) => ({
+      ...beat,
+      play_count: uniqueMap.get(beat.id) ?? 0,
+      monthly_plays: monthlyMap.get(beat.id) ?? 0,
+    }));
+
+  // 6. Получаем авторов
+    const userIds = [...new Set(beatsWithStats.map((beat) => beat.user_id))];
+    if (userIds.length === 0) return beatsWithStats;
 
     const { data: creators, error: creatorsError } = await supabase
       .from('profiles')
@@ -444,12 +445,12 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
       .in('id', userIds);
 
     if (creatorsError) {
-      console.error('fetch beat creators error', creatorsError);
-      return beatsWithUniquePlays;
+      console.error('fetch beat creators error:', creatorsError);
+      return beatsWithStats;
     }
 
     const creatorMap = new Map((creators || []).map((creator) => [creator.id, creator]));
-    return beatsWithUniquePlays.map((beat) => ({ ...beat, creator: creatorMap.get(beat.user_id) }));
+    return beatsWithStats.map((beat) => ({ ...beat, creator: creatorMap.get(beat.user_id) }));
   }, []);
 
   const loadMore = useCallback(async () => {
