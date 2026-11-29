@@ -124,11 +124,11 @@ function stepIsOn(step: boolean | number | undefined): boolean {
   return typeof step === 'number' ? true : !!step;
 }
 
-function createTrack(preset: Omit<Track, 'id' | 'steps' | 'muted'>): Track {
+function createTrack(preset: Omit<Track, 'id' | 'steps' | 'muted'>, totalSteps: number = STEPS): Track {
   return {
     ...preset,
     id: crypto.randomUUID(),
-    steps: Array(STEPS * bars).fill(false),
+    steps: Array(totalSteps).fill(false),  // ← ИСПРАВЛЕНО: используем totalSteps
     muted: false,
   };
 }
