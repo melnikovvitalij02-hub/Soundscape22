@@ -350,41 +350,22 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
   }, [playingId, getCtx, stopPlayback, addXp]);
 
   useEffect(() => {
-    if (!profile) return;
+    if (beats.length === 0) return;
     (async () => {
-    // Купленные биты
-      const { data: purchases } = await supabase
+      const beatIds = beats.map((b) => b.id);
+      const { data } = await supabase
         .from('beat_purchases')
-        .select('beat_id')
-        .eq('buyer_id', profile.id);
-      if (purchases) {
-        setOwnedBeats(new Set(purchases.map((r) => r.beat_id)));
-      // Подгружаем данные купленных битов как проекты
-        const { data: beats } = await supabase
-          .from('beats')
-          .select('*')
-          .in('id', purchases.map((r) => r.beat_id));
-        if (beats) {
-          const purchasedProjects = beats.map((b) => ({
-            id: b.id,
-            user_id: b.user_id,
-            name: `[Куплено] ${b.title}`,
-            data: b.data,
-            genre: b.genre,
-            bpm: b.bpm,
-            created_at: b.created_at,
-            updated_at: b.created_at,
-            is_purchased: true,
-          }));
-          setSavedProjects((prev) => {
-            const existingIds = new Set(prev.map((p) => p.id));
-            const newOnes = purchasedProjects.filter((p) => !existingIds.has(p.id));
-            return [...prev, ...newOnes];
-          });
-        }
+        .select('beat_id, buyer_id, profiles!buyer_id(username)')
+        .in('beat_id', beatIds);
+      if (data) {
+        const map: Record<string, string> = {};
+        (data as any[]).forEach((p) => {
+          map[p.beat_id] = p.profiles?.username || 'Пользователь';
+        });
+        setPurchasedBy(map);
       }
     })();
-  }, [profile]);
+  }, [beats]);
 
   const handleBuyBeat = async (beat: Beat) => {
     if (!profile || isGuest) return;
