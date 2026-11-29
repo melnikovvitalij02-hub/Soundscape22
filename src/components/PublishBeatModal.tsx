@@ -90,7 +90,7 @@ export default function PublishBeatModal({ onClose, onPublished, composerData }:
 
       if (!isComposerMode && file) {
         const ext = /\.wav$/i.test(file.name) ? 'wav' : 'mp3';
-        const path = `${profile.id}/${crypto.randomUUWID()}.${ext}`;
+        const path = `${profile.id}/${crypto.randomUUID()}.${ext}`;
         const { error: upErr } = await supabase.storage.from('beat-audio').upload(path, file, {
           contentType: ext === 'wav' ? 'audio/wav' : 'audio/mpeg',
         });
