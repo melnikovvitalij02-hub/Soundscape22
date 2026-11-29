@@ -5,7 +5,7 @@ import { supabase, checkRateLimit, type ChatMessage, type Sticker } from '@/lib/
 import VIPAvatar from '@/components/VIPAvatar';
 import VoiceMessagePlayer from '@/components/VoiceMessagePlayer';
 import VoiceRecordButton, { type RecordedVoice } from '@/components/VoiceRecordButton';
-//import EmojiPicker from '@/components/EmojiPicker';
+import EmojiPicker from '@/components/EmojiPicker';
 import { maskProfanity } from '@/lib/profanity';
 import { uploadVoiceMessage } from '@/lib/voiceMessages';
 import { Send, MessageCircle, Loader2, AlertCircle, Check, Coins, Smile, SmilePlus, X } from 'lucide-react';
@@ -410,41 +410,6 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
           </div>
         )}
 
-        {showStickerPanel && (
-          <div className="border-t border-theme-border p-3 max-h-[200px] overflow-y-auto">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-medium text-theme-muted">{t('Стикеры')}</span>
-              <button onClick={() => setShowStickerPanel(false)} className="text-theme-muted hover:text-theme-text">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="grid grid-cols-6 sm:grid-cols-8 gap-2">
-              {stickers.map((s) => {
-                const owned = ownedStickerIds.has(s.id);
-                return (
-                  <button
-                    key={s.id}
-                    onClick={() => (owned ? sendSticker(s) : buySticker(s))}
-                    className={`relative aspect-square rounded-lg flex items-center justify-center text-2xl transition-all ${
-                      owned
-                        ? 'bg-theme-surface2 hover:bg-theme-primary/20 cursor-pointer'
-                        : 'bg-theme-surface2/50 hover:bg-theme-surface2 cursor-pointer'
-                    }`}
-                    title={owned ? `${t('Отправить')} ${s.name}` : `${t('Купить')} ${s.name} — ${s.price_coins} ${t('монет')}`}
-                  >
-                    {s.emoji}
-                    {!owned && (
-                      <span className="absolute bottom-0.5 right-0.5 text-[8px] bg-theme-warning text-black rounded px-1 font-bold flex items-center gap-0.5">
-                        <Coins className="w-2 h-2" />{s.price_coins}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
         {showEmojiPicker && (
           <EmojiPicker onPick={(emoji) => setInput((prev) => prev + emoji)} />
         )}
@@ -455,16 +420,6 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
           </div>
         ) : (
           <div className="border-t border-theme-border p-3 flex gap-2 items-center">
-            <button
-              onClick={() => { setShowStickerPanel(!showStickerPanel); }}
-              disabled={isMuted || isRecording}
-              className={`p-2.5 rounded-xl transition-colors shrink-0 ${
-                showStickerPanel ? 'bg-theme-primary text-white' : 'bg-theme-surface2 text-theme-muted hover:text-theme-text'
-              } disabled:opacity-40 disabled:cursor-not-allowed`}
-              title={t('Стикеры')}
-            >
-              <Smile className="w-5 h-5" />
-            </button>
             {!isRecording && (
               <button
                 type="button"
