@@ -2075,9 +2075,10 @@ const addTrack = (presetType?: TrackType) => {
                 onChange={(e) => changeTrackType(selectedTrack.id, e.target.value as TrackType)}
                 className="bg-theme-surface2 border border-theme-border rounded-lg px-3 py-1.5 text-sm text-theme-text focus:outline-none focus:border-theme-primary cursor-pointer hover:bg-theme-border transition-colors"
                 title={t('Сменить инструмент')}
+                style={{ backgroundColor: 'var(--color-theme-surface2, #1a1a2e)', color: 'var(--color-theme-text, #ffffff)' }}
               >
                 {TRACK_PRESETS.map(preset => (
-                  <option key={preset.type} value={preset.type}>
+                  <option key={preset.type} value={preset.type} style={{ backgroundColor: '#1a1a2e', color: '#ffffff' }}>
                     {t(preset.name)}
                   </option>
                 ))}
