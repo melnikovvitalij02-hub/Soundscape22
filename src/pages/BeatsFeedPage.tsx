@@ -387,16 +387,17 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
   const handleBuyBeat = async (beat: Beat) => {
     if (!profile || isGuest) return;
     setBuyingBeatId(beat.id);
-    const { error } = await supabase.rpc('purchase_beat', { p_beat_id: beat.id });
-    if (error) {
-      setStatus(t('Не удалось купить бит: проверьте баланс и доступность трека'));
+    const { data, error } = await supabase.rpc('purchase_beat', { p_beat_id: beat.id });
+    if (error) console.error('purchase_beat error:', error);
+    if (!data?.ok) {
+      setStatus(data?.reason === 'insufficient' ? t('Недостаточно средств') : t('Не удалось купить бит'));
       setBuyingBeatId(null);
       return;
     }
     await refreshProfile();
     setOwnedBeats((prev) => new Set(prev).add(beat.id));
     setBuyingBeatId(null);
-    setStatus(t('Бит куплен! Теперь доступен для скачивания') + ': ' + beat.title);
+    setStatus(t(`Бит куплен! Автор получил ${data.author_received} ${data.currency === 'gem' ? 'Gem' : 'монет'}`));
     setTimeout(() => setStatus(null), 3000);
   };
 
