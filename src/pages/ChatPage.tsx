@@ -1,14 +1,14 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useLocale } from '@/context/LocaleContext';
-import { supabase, checkRateLimit, type ChatMessage, type Sticker } from '@/lib/supabase';
+import { supabase, checkRateLimit, type ChatMessage } from '@/lib/supabase';
 import VIPAvatar from '@/components/VIPAvatar';
 import VoiceMessagePlayer from '@/components/VoiceMessagePlayer';
 import VoiceRecordButton, { type RecordedVoice } from '@/components/VoiceRecordButton';
 import EmojiPicker from '@/components/EmojiPicker';
 import { maskProfanity } from '@/lib/profanity';
 import { uploadVoiceMessage } from '@/lib/voiceMessages';
-import { Send, MessageCircle, Loader2, AlertCircle, Check, Coins, Smile, SmilePlus, X } from 'lucide-react';
+import { Send, MessageCircle, Loader2, AlertCircle, Check, SmilePlus } from 'lucide-react';
 
 export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavigateToMessages }: { onNavigateToProfile?: (userId: string) => void; onNavigateToShop?: () => void; onNavigateToMessages?: (userId: string) => void }) {
   const { profile, addXp, addCoins, isGuest } = useAuth();
@@ -21,18 +21,13 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastSentId, setLastSentId] = useState<string | null>(null);
-  //const [stickers, setStickers] = useState<Sticker[]>([]);
-  //const [ownedStickerIds, setOwnedStickerIds] = useState<Set<string>>(new Set());
-  //const [showStickerPanel, setShowStickerPanel] = useState(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // --- Anti-spam: temporary mute with live countdown ---
-  // When a user trips the 3-second rate limit, they are muted for 5 minutes.
-  const MUTE_DURATION_MS = 5 * 60 * 1000; // 5 minutes
-  const [muteUntil, setMuteUntil] = useState<number | null>(null); // epoch ms when mute ends
-  const [muteCountdown, setMuteCountdown] = useState(0); // seconds remaining
+  const MUTE_DURATION_MS = 5 * 60 * 1000;
+  const [muteUntil, setMuteUntil] = useState<number | null>(null);
+  const [muteCountdown, setMuteCountdown] = useState(0);
   const muteTickRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -81,7 +76,6 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
     setLoading(false);
   }, []);
 
-
   useEffect(() => {
     fetchMessages();
 
@@ -119,20 +113,9 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
 
   const lastMessageTimeRef = useRef(0);
 
-  const logCoinTransaction = async (amount: number, type: string, description: string) => {
-    if (!profile) return;
-    await supabase.from('coin_transactions').insert({
-      user_id: profile.id,
-      amount: -amount,
-      transaction_type: type,
-      description,
-    });
-  };
-
   const sendMessage = async () => {
     if (!input.trim() || !profile) return;
 
-    // Hard block while muted (spam penalty).
     if (isMuted) {
       const secs = Math.max(1, Math.ceil(((muteUntil ?? 0) - Date.now()) / 1000));
       setError(tRef.current('Вы заглушены за спам. Осталось: ') + `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`);
@@ -141,13 +124,11 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
 
     const now = Date.now();
     if (now - lastMessageTimeRef.current < 3000) {
-      // Spam detected: mute the user for 5 minutes with a live countdown.
       setMuteUntil(now + MUTE_DURATION_MS);
       setError(tRef.current('Слишком быстро! Вы заглушены на 5 минут за спам.'));
       return;
     }
 
-    // Length check before censoring so the limit applies to the user's input.
     if (input.trim().length > 500) {
       setError(tRef.current('Сообщение слишком длинное (макс. 500 символов).'));
       return;
@@ -162,8 +143,6 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
     setSending(true);
     setError(null);
 
-    // Profanity is censored (replaced with "***"), not rejected — the message
-    // still sends with the banned words masked out.
     const content = maskProfanity(input.trim());
     const tempId = `temp-${Date.now()}`;
     const optimisticMsg: ChatMessage = {
@@ -193,53 +172,6 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
       setError(tRef.current('Сообщение не отправилось. Попробуй ещё раз.'));
       setMessages((prev) => prev.filter((m) => m.id !== tempId));
       setInput(input.trim());
-    } else {
-      setMessages((prev) => prev.map((m) => (m.id === tempId ? (data as ChatMessage) : m)));
-      setLastSentId((data as ChatMessage).id);
-      await addXp(5);
-    }
-    setSending(false);
-  };
-
-  const sendSticker = async (sticker: Sticker) => {
-    if (!profile) return;
-    if (!ownedStickerIds.has(sticker.id)) {
-      setError(`${tRef.current('Стикер')} «${sticker.name}» ${tRef.current('не куплен. Купите его в магазине.')}`);
-      return;
-    }
-
-    setSending(true);
-    setError(null);
-
-    const tempId = `temp-${Date.now()}`;
-    const optimisticMsg: ChatMessage = {
-      id: tempId,
-      user_id: profile.id,
-      username: profile.username,
-      avatar_url: profile.avatar_url,
-      content: sticker.emoji,
-      created_at: new Date().toISOString(),
-      sticker_id: sticker.id,
-    };
-    setMessages((prev) => [...prev, optimisticMsg]);
-    //setShowStickerPanel(false);
-
-    const { data, error: insertError } = await supabase
-      .from('chat_messages')
-      .insert({
-        user_id: profile.id,
-        username: profile.username,
-        avatar_url: profile.avatar_url,
-        content: sticker.emoji,
-        is_premium: profile.is_premium ?? false,
-        sticker_id: sticker.id,
-      })
-      .select('*')
-      .single();
-
-    if (insertError) {
-      setError(tRef.current('Стикер не отправился. Попробуй ещё раз.'));
-      setMessages((prev) => prev.filter((m) => m.id !== tempId));
     } else {
       setMessages((prev) => prev.map((m) => (m.id === tempId ? (data as ChatMessage) : m)));
       setLastSentId((data as ChatMessage).id);
@@ -315,8 +247,8 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
               const isOwn = msg.user_id === profile?.id;
               const isPending = msg.id.startsWith('temp-');
               const justSent = msg.id === lastSentId;
-              //const isSticker = msg.sticker_id;
-              //const stickerEmoji = getStickerEmoji(msg.sticker_id);
+              const hasVoice = !!msg.voice_path;
+              const hasContent = !!msg.content;
               return (
                 <div key={msg.id} className={`flex gap-2 ${isOwn ? 'flex-row-reverse' : 'flex-row'}`}>
                   <VIPAvatar src={msg.avatar_url} alt={msg.username} size={32} isPremium={msg.is_premium} />
@@ -337,6 +269,15 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
                           : 'chat-bubble-other rounded-tl-sm'
                       } ${isPending ? 'opacity-60' : ''}`}
                     >
+                      {hasVoice && msg.voice_path && (
+                        <VoiceMessagePlayer
+                          src={msg.voice_path}
+                          duration={msg.voice_duration || 0}
+                        />
+                      )}
+                      {hasContent && (
+                        <p className="whitespace-pre-wrap break-words">{msg.content}</p>
+                      )}
                       {isOwn && !isPending && justSent && (
                         <div className="flex items-center justify-end gap-1 mt-0.5">
                           <Check className="w-3 h-3 text-white/70" />
