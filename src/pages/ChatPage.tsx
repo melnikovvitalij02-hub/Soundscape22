@@ -283,8 +283,9 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
                     >
                       {hasVoice && msg.voice_path && (
                         <VoiceMessagePlayer
-                          src={msg.voice_path}
-                          duration={Number(msg.voice_duration) || 0}
+                          path={msg.voice_path}
+                          duration={msg.voice_duration ?? 0}
+                          isMine={isOwn}
                         />
                       )}
                       {hasContent && (
