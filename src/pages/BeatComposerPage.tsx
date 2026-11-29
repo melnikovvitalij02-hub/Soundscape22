@@ -1051,7 +1051,9 @@ export default function BeatComposerPage({ isActive = true }: { isActive?: boole
   const [pubDownloadAccess, setPubDownloadAccess] = useState<'premium' | 'paid' | 'nobody'>('premium');
 
   // Sample-pack instruments: each owned pack unlocks its own sounds
-  const [packInstruments, setPackInstruments] = useState<Set<SampleInstrumentId>>(new Set());
+  const packInstruments = useMemo(() => {
+    return new Set<SampleInstrumentId>(SAMPLE_INSTRUMENT_IDS);
+  }, []);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
