@@ -72,19 +72,15 @@ export default function PublishBeatModal({ onClose, onPublished, composerData }:
   // Проверка кулдауна
     setCooldownError(null);
     const { data: canPublish, error: cooldownErr } = await supabase.rpc('check_publish_cooldown');
-  
     if (cooldownErr) {
-      console.error('Cooldown check error:', cooldownErr);
-      setError(t('Ошибка проверки ограничений. Попробуйте позже.'));
+      setError(t('Ошибка проверки ограничений'));
+      setSubmitting(false);
       return;
     }
-  
-    if (!canPublish) {
-      const isPremiumUser = profile.is_premium === true;
-      const hours = isPremiumUser ? 1 : 3;
-      setCooldownError(
-        t(`Вы можете публиковать треки не чаще, чем раз в ${hours} часов${isPremiumUser ? ' (Premium)' : ''}. Купите буст в магазине, чтобы снять ограничение.`)
-      );
+    if (!canPublish?.ok) {
+      const secs = canPublish?.remaining_seconds || 0;
+      const mins = Math.ceil(secs / 60);
+      setCooldownError(t(`Следующая публикация через ${mins} мин.`));
       return;
     }
 
