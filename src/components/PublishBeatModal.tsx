@@ -148,6 +148,17 @@ export default function PublishBeatModal({ onClose, onPublished, composerData }:
         is_public: true,
       }).select('id').maybeSingle();
 
+      if (beat) {
+        await supabase.from('projects').insert({
+          user_id: profile.id,
+          name: title.trim(),
+          data: beat_data || { tracks: [], bpm, bars: 1 },
+          genre: genre.trim() || 'Не указан',
+          bpm,
+          beat_id: beat.id,
+        });
+      }
+
       if (insErr || !beat) throw insErr;
       onPublished(beat.id);
     } catch (err: any) {
