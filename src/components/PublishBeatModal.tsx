@@ -189,7 +189,17 @@ export default function PublishBeatModal({ onClose, onPublished, composerData }:
           <label className="grid gap-1.5"><span className="text-sm font-medium text-theme-text">{t('Кто может скачивать')}</span>
             <select value={downloadAccess} disabled={submitting} onChange={(e) => setDownloadAccess(e.target.value as any)} className={inputCls}>
               <option value="premium">{t('Только Premium')}</option>
-              <option value="paid">{t('За плату Gem')}</option>
+              {!profile?.is_premium && (
+                <div className="mb-3 p-3 rounded-lg bg-theme-warning/10 border border-theme-warning/30">
+                  <p className="text-xs text-theme-warning flex items-center gap-1.5">
+                    <Crown className="w-3.5 h-3.5" />
+                    {t('Продажа битов доступна только Premium-пользователям')}
+                  </p>
+                </div>
+              )}
+              {profile?.is_premium && (
+                <option value="paid">{t('За плату Gem')}</option>
+              )}
               <option value="nobody">{t('Никто')}</option>
             </select></label>
           {downloadAccess === 'paid' && (
