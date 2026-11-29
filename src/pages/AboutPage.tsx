@@ -93,7 +93,7 @@ const pricingFeatures = [
 
 const subscriptionComparison = [
   { value: '259 ₽', title: 'Всё за месяц', text: 'Все функции Premium и бонусы подписки в одном платёже.' },
-  { value: 'до 0.5 Gem', title: 'за каждое прослушивание', text: 'Премиум-авторы получают Gem за уникальные прослушивания своих битов.' },
+  //{ value: 'до 0.5 Gem', title: 'за каждое прослушивание', text: 'Премиум-авторы получают Gem за уникальные прослушивания своих битов.' },
 ];
 
 export default function AboutPage({ setPage }: { setPage: (p: Page) => void }) {
