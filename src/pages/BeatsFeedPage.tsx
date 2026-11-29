@@ -48,6 +48,7 @@ type Beat = {
   is_public?: boolean;
   download_price?: number | null;
   is_free?: boolean;
+  monthly_plays?: number;
   data?: { tracks?: SavedTrack[]; bpm?: number; genre?: string; bars?: number } | null;
   creator?: {
     username: string;
