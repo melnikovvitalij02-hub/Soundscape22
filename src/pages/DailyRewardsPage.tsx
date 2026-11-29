@@ -77,69 +77,37 @@ export default function DailyRewardsPage() {
     setClaiming(true);
     setClaimMessage(null);
 
-    // Calculate new streak
-    let newStreak: number;
-    if (!reward?.last_claimed_date) {
-      newStreak = 1;
-    } else if (willResetStreak) {
-      newStreak = 1;
-    } else {
-      newStreak = currentStreakDay + 1;
-    }
-
-    // Get reward for current day (1-indexed)
-    const dayNum = ((newStreak - 1) % 7) + 1;
-    const dayReward = DAILY_REWARDS[dayNum - 1];
-    const coinsEarned = dayReward.coins;
-    const xpEarned = dayReward.xp;
-
-    const newTotalCoins = (reward?.total_coins_earned ?? 0) + coinsEarned;
-
-    if (reward) {
-      const { error } = await supabase
-        .from('daily_rewards')
-        .update({
-          last_claimed_date: today,
-          streak_days: newStreak,
-          total_coins_earned: newTotalCoins,
-        })
-        .eq('id', reward.id);
-      if (error) {
-        console.error('Error updating daily reward:', error);
-        setClaiming(false);
-        return;
-      }
-    } else {
-      const { error } = await supabase
-        .from('daily_rewards')
-        .insert({
-          user_id: profile.id,
-          last_claimed_date: today,
-          streak_days: newStreak,
-          total_coins_earned: coinsEarned,
-        });
-      if (error) {
-        console.error('Error creating daily reward:', error);
-        setClaiming(false);
-        return;
-      }
-    }
-
-    // Add coins
-    await addCoins(coinsEarned);
-
-    // Add XP bonus on 7-day streak completion
-    if (dayNum === 7 && xpEarned > 0) {
-      await addXp(xpEarned);
-    }
-
-    await refreshProfile();
-    await fetchReward();
+  // Вызываем RPC — вся логика серии и начисления на сервере
+    const { data, error } = await supabase.rpc('claim_daily_reward');
     setClaiming(false);
 
-    let msg = t('Получено') + ' ' + coinsEarned + ' ' + t('монет') + '!';
-    if (dayNum === 7 && xpEarned > 0) {
-      msg = `🎉 ${t('7-дневная серия! Получено')} ${coinsEarned} ${t('монет')} + ${xpEarned} XP!`;
+    if (error) {
+      console.error('claim_daily_reward error:', error);
+      setClaimMessage(t('Ошибка при получении награды'));
+      setTimeout(() => setClaimMessage(null), 3000);
+      return;
+    }
+
+    if (!data?.ok) {
+      const reason = data?.reason;
+      if (reason === 'already_claimed') {
+        setClaimMessage(t('Вы уже получили награду сегодня'));
+      } else {
+        setClaimMessage(t('Не удалось получить награду'));
+      }
+      setTimeout(() => setClaimMessage(null), 3000);
+      return;
+    }
+
+  // Обновляем локальное состояние
+    await refreshProfile();
+    await fetchReward();
+
+    const streak = data.streak ?? 1;
+    const reward = data.reward ?? 10;
+    let msg = t('Получено') + ' ' + reward + ' ' + t('монет') + '!';
+    if (streak === 7) {
+      msg = `🎉 ${t('7-дневная серия! Получено')} ${reward} ${t('монет')}`;
     }
     setClaimMessage(msg);
     setTimeout(() => setClaimMessage(null), 4000);
