@@ -431,17 +431,6 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
       uniqueMap.set(r.beat_id, r.unique_plays);
     });
 
-    const monthlyMap = new Map<string, number>();
-    (monthlyCounts ?? []).forEach((r: { beat_id: string; monthly_plays: number }) => {
-      monthlyMap.set(r.beat_id, r.monthly_plays);
-    });
-
-// Заменяем play_count и добавляем monthly_plays
-    const beatsWithUniquePlays = fetchedBeats.map((beat) => ({
-      ...beat,
-      play_count: uniqueMap.get(beat.id) ?? 0,
-      monthly_plays: monthlyMap.get(beat.id) ?? 0,
-    }));
 
     // Получаем авторов
     const userIds = [...new Set(beatsWithUniquePlays.map((beat) => beat.user_id))];
