@@ -16,7 +16,7 @@ BEGIN
   END IF;
 
   SELECT is_premium INTO v_is_premium FROM profiles WHERE id = v_user;
-  v_cooldown := CASE WHEN v_is_premium THEN INTERVAL '30 minutes' ELSE INTERVAL '3 hours' END;
+  v_cooldown := CASE WHEN v_is_premium THEN INTERVAL '1 hour' ELSE INTERVAL '3 hours' END;
 
   SELECT MAX(created_at) INTO v_last FROM beats WHERE user_id = v_user;
 
