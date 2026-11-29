@@ -193,13 +193,20 @@ export default function PublishBeatModal({ onClose, onPublished, composerData }:
                 <div className="mb-3 p-3 rounded-lg bg-theme-warning/10 border border-theme-warning/30">
                   <p className="text-xs text-theme-warning flex items-center gap-1.5">
                     <Crown className="w-3.5 h-3.5" />
-                    {t('Продажа битов доступна только Premium-пользователям')}
+                    {t('Продажа битов доступна только Premium-пользователям. Обновите подписку, чтобы устанавливать цену.')}
                   </p>
                 </div>
               )}
-              {profile?.is_premium && (
-                <option value="paid">{t('За плату Gem')}</option>
-              )}
+
+              <input
+                type="number"
+                min={100}
+                value={priceGem}
+                onChange={(e) => setPriceGem(Math.max(100, Number(e.target.value) || 100))}
+                disabled={!profile?.is_premium}
+                className="... disabled:opacity-40 disabled:cursor-not-allowed"
+                placeholder={t('Цена в Gem (мин. 100)')}
+              />
               <option value="nobody">{t('Никто')}</option>
             </select></label>
           {downloadAccess === 'paid' && (
