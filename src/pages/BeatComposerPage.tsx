@@ -1237,7 +1237,7 @@ const addTrack = (presetType?: TrackType) => {
     : TRACK_PRESETS.find((p) => !used.includes(p.type));
   
   if (preset) {
-    setTracks([...tracks, createTrack(preset)]);
+    setTracks([...tracks, createTrack(preset, STEPS * bars)]);
   }
 };
 
@@ -1249,7 +1249,7 @@ const addTrack = (presetType?: TrackType) => {
     }
     const preset = SAMPLE_PRESETS.find((p) => p.type === type);
     if (!preset || tracks.some((t) => t.type === type)) return;
-    setTracks([...tracks, createTrack(preset)]);
+    setTracks([...tracks, createTrack(preset, STEPS * bars)]);
   };
 
   const removeTrack = (id: string) => {
