@@ -68,6 +68,7 @@ export default function DailyRewardsPage() {
   // Determine if streak will reset (missed a day)
   const willResetStreak = (() => {
     if (!reward?.last_claimed_date) return false;
+    if (alreadyClaimedToday) return false;
     const daysSince = getDaysBetween(reward.last_claimed_date, today);
     return daysSince > 1;
   })();
