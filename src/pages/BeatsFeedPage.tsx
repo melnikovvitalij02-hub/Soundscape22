@@ -780,11 +780,24 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
     setMenuOpenBeatId(null);
     const isOwner = profile?.id === beat.user_id;
     const owned = ownedBeats.has(beat.id);
-    const isPaid = (beat.price_gem ?? 0) > 0;
+    const isPaid = (beat.price_gem ?? 0) > 0 || (beat.price_coin ?? 0) > 0;
+
     if (!isOwner && !owned) {
-      if (beat.download_access === 'nobody') { setStatus(t('Автор запретил     скачивание')); setTimeout(() => setStatus(null), 3000); return; }
-      if (isPaid) { setStatus(t('Сначала купите этот бит')); setTimeout(()     => setStatus(null), 3000); return; }
-      if (profile?.is_premium !== true) { setStatus(t('Скачивание — только для Premium')); setTimeout(() => setStatus(null), 3000); return; }
+      if (beat.download_access === 'nobody') {
+        setStatus(t('Автор запретил скачивание'));
+        setTimeout(() => setStatus(null), 3000);
+        return;
+      }
+      if (isPaid) {
+        setStatus(t('Сначала купите этот бит'));
+        setTimeout(() => setStatus(null), 3000);
+        return;
+      }
+      if (profile?.is_premium !== true) {
+        setStatus(t('Скачивание — только для Premium'));
+        setTimeout(() => setStatus(null), 3000);
+        return;
+      }
     }
 
     const tracks = beat.data?.tracks;
