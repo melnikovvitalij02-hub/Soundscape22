@@ -126,7 +126,7 @@ export default function PublishBeatModal({ onClose, onPublished, composerData }:
           description: description.trim() || null,
           download_access: downloadAccess,
           comment_access: commentAccess,
-          price_gem: downloadAccess === 'paid' ? priceGem : 0,
+          price_gem: downloadAccess === 'paid' && profile?.is_premium ? priceGem : 0,
           is_hot: isComposerMode && profile.is_premium ? isHot : false,
           is_public: true,
         }).eq('id', (existing as { id: string }).id).eq('user_id', profile.id).select('id').maybeSingle();
@@ -146,7 +146,7 @@ export default function PublishBeatModal({ onClose, onPublished, composerData }:
         description: description.trim() || null,
         download_access: downloadAccess,
         comment_access: commentAccess,
-        price_gem: downloadAccess === 'paid' ? priceGem : 0,
+        price_gem: downloadAccess === 'paid' && profile?.is_premium ? priceGem : 0,
         price_coin: 0,
         is_hot: isComposerMode && profile.is_premium ? isHot : false,
         is_public: true,
