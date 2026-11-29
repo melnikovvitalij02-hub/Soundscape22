@@ -5,7 +5,7 @@ import { useLocale } from '@/context/LocaleContext';
 import { makeSound, type TrackType } from '@/pages/BeatComposerPage';
 import { STEPS, buildPattern, trackEffects } from '@/lib/beatPlayback';
 import { fetchTrendingBeats, recordBeatPlay, recordAnonPlay, type TrendingBeat } from '@/lib/trending';
-import supabase from '@/supabase';
+import { supabase } from '@/lib/supabase';
 import TrendingBoostModal from '@/components/TrendingBoostModal';
 import TrackProgress from '@/components/TrackProgress';
 import TrendingRow from '@/components/TrendingRow';
