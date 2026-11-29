@@ -387,6 +387,20 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
       .order('created_at', { ascending: false })
       .range(from, to);
 
+    const { data: monthlyCounts } = await supabase.rpc('get_monthly_play_count_batch', {
+      p_beat_ids: fetchedBeats.map((b) => b.id),
+    });
+    const monthlyMap = new Map<string, number>();
+    (monthlyCounts ?? []).forEach((r: { beat_id: string; monthly_plays: number }) => {
+      monthlyMap.set(r.beat_id, r.monthly_plays);
+    });
+
+    const beatsWithUniquePlays = fetchedBeats.map((beat) => ({
+      ...beat,
+      play_count: uniqueMap.get(beat.id) ?? 0,
+      monthly_plays: monthlyMap.get(beat.id) ?? 0,
+    }));
+
     // Обработка ошибок ДО использования data
     if (error) {
       console.error('fetchBeats error', error);
