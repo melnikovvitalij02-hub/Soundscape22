@@ -316,7 +316,7 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
               const isPending = msg.id.startsWith('temp-');
               const justSent = msg.id === lastSentId;
               const isSticker = msg.sticker_id;
-              const stickerEmoji = getStickerEmoji(msg.sticker_id);
+              //const stickerEmoji = getStickerEmoji(msg.sticker_id);
               return (
                 <div key={msg.id} className={`flex gap-2 ${isOwn ? 'flex-row-reverse' : 'flex-row'}`}>
                   <VIPAvatar src={msg.avatar_url} alt={msg.username} size={32} isPremium={msg.is_premium} />
