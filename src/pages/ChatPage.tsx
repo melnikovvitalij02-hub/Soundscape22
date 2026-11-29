@@ -259,7 +259,7 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
               const isOwn = msg.user_id === profile?.id;
               const isPending = msg.id.startsWith('temp-');
               const justSent = msg.id === lastSentId;
-              const hasVoice = !!msg.voice_path && Number.isFinite(msg.voice_duration);
+              const hasVoice = !!msg.voice_path;
               const hasContent = !!msg.content && msg.content.length > 0;
               return (
                 <div key={msg.id} className={`flex gap-2 ${isOwn ? 'flex-row-reverse' : 'flex-row'}`}>
