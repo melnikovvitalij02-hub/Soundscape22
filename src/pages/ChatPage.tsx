@@ -30,6 +30,18 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
   const [muteCountdown, setMuteCountdown] = useState(0);
   const muteTickRef = useRef<number | null>(null);
 
+  const normalizeMessage = (m: any): ChatMessage => ({
+    id: m.id,
+    user_id: m.user_id,
+    username: m.username ?? 'Пользователь',
+    avatar_url: m.avatar_url ?? null,
+    content: m.content ?? '',
+    created_at: m.created_at ?? new Date().toISOString(),
+    is_premium: m.is_premium ?? false,
+    voice_path: m.voice_path ?? null,
+    voice_duration: m.voice_duration ?? 0,
+  });
+
   useEffect(() => {
     if (muteUntil === null) {
       if (muteTickRef.current) {
