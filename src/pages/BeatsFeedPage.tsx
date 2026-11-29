@@ -420,10 +420,6 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
       console.error('get_unique_play_count_batch error', ucError);
     }
 
-// Получаем месячные прослушивания (за 30 дней)
-    const { data: monthlyCounts, error: mcError } = await supabase.rpc('get_monthly_play_count_batch', {
-      p_beat_ids: fetchedBeats.map((b) => b.id),
-    });
 
     if (mcError) {
       console.error('get_monthly_play_count_batch error', mcError);
