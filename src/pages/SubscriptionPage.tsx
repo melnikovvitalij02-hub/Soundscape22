@@ -224,7 +224,7 @@ export default function SubscriptionPage() {
           <div className="space-y-2.5 mb-6 flex-1">
             <div className="flex items-center gap-2.5">
               <Music className="w-4 h-4 text-theme-muted shrink-0" />
-              <span className="text-sm text-theme-muted">{t('3 дорожки и 4 такта в секвенсоре')}</span>
+              <span className="text-sm text-theme-muted">{t('15 дорожек')}</span>
             </div>
             <div className="flex items-center gap-2.5">
               <Waves className="w-4 h-4 text-theme-muted shrink-0" />
