@@ -1113,7 +1113,7 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
                           {t('Купить за')} {beat.price_gem} Gem
                         </button>
                       )
-                    )}
+                    ) : ...}
                     {isPlaying && (
                       <div className="w-full">
                         <TrackProgress
