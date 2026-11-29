@@ -5,7 +5,7 @@ import { supabase, checkRateLimit, type ChatMessage, type Sticker } from '@/lib/
 import VIPAvatar from '@/components/VIPAvatar';
 import VoiceMessagePlayer from '@/components/VoiceMessagePlayer';
 import VoiceRecordButton, { type RecordedVoice } from '@/components/VoiceRecordButton';
-import EmojiPicker from '@/components/EmojiPicker';
+//import EmojiPicker from '@/components/EmojiPicker';
 import { maskProfanity } from '@/lib/profanity';
 import { uploadVoiceMessage } from '@/lib/voiceMessages';
 import { Send, MessageCircle, Loader2, AlertCircle, Check, Coins, Smile, SmilePlus, X } from 'lucide-react';
@@ -23,7 +23,7 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
   const [lastSentId, setLastSentId] = useState<string | null>(null);
   const [stickers, setStickers] = useState<Sticker[]>([]);
   const [ownedStickerIds, setOwnedStickerIds] = useState<Set<string>>(new Set());
-  const [showStickerPanel, setShowStickerPanel] = useState(false);
+  //const [showStickerPanel, setShowStickerPanel] = useState(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -231,7 +231,7 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
       sticker_id: sticker.id,
     };
     setMessages((prev) => [...prev, optimisticMsg]);
-    setShowStickerPanel(false);
+    //setShowStickerPanel(false);
 
     const { data, error: insertError } = await supabase
       .from('chat_messages')
