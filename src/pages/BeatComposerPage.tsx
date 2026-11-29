@@ -1468,6 +1468,53 @@ const addTrack = (presetType?: TrackType) => {
     setTimeout(() => setSaveStatus(null), 3500);
   };
 
+  // Подгрузка купленных битов как проектов
+  useEffect(() => {
+    if (!profile || isGuest) return;
+    (async () => {
+    // 1. Получаем ID купленных битов
+      const { data: purchases } = await supabase
+        .from('beat_purchases')
+        .select('beat_id')
+        .eq('buyer_id', profile.id);
+    
+      if (!purchases || purchases.length === 0) return;
+    
+      const beatIds = purchases.map((p) => p.beat_id);
+    
+    // 2. Подгружаем сами биты с характеристиками
+      const { data: beats } = await supabase
+        .from('beats')
+        .select('id, user_id, title, genre, bpm, data, audio_url, cover_url, created_at')
+        .in('id', beatIds);
+    
+      if (!beats) return;
+    
+    // 3. Формируем проекты из купленных битов
+      const purchasedProjects = beats
+        .filter((b) => b.data && b.data.tracks && b.data.tracks.length > 0)
+        .map((b) => ({
+          id: b.id,
+          user_id: b.user_id,
+          name: `[Куплено] ${b.title}`,
+          data: b.data,
+          genre: b.genre,
+          bpm: b.bpm,
+          created_at: b.created_at,
+          updated_at: b.created_at,
+          is_purchased: true,
+          source_beat_id: b.id,
+        }));
+    
+    // 4. Добавляем в список проектов (без дубликатов)
+      setSavedProjects((prev) => {
+        const existingIds = new Set(prev.map((p) => p.id));
+        const newOnes = purchasedProjects.filter((p) => !existingIds.has(p.id));
+        return [...newOnes, ...prev];
+      });
+    })();
+  }, [profile, isGuest]);
+
 
   const deleteProject = async (projectId: string) => {
     if (!confirm(t('Удалить проект навсегда?'))) return;
