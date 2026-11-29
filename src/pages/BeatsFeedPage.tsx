@@ -363,8 +363,6 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
 
   const handleBuyBeat = async (beat: Beat) => {
     if (!profile || isGuest) return;
-  
-  // Не даём нажать кнопку дважды
     if (buyingBeatId === beat.id) return;
   
     setBuyingBeatId(beat.id);
@@ -383,13 +381,9 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
     if (!data?.ok) {
       const reason = data?.reason;
       if (reason === 'already_purchased') {
-      // Бит уже куплен — просто обновляем локальное состояние
         setOwnedBeats((prev) => new Set(prev).add(beat.id));
         setStatus(t('Этот бит уже в вашей коллекции'));
-        setTimeout(() => setStatus(null), 3000);
-        return;
-      }
-      if (reason === 'insufficient') {
+      } else if (reason === 'insufficient') {
         setStatus(t('Недостаточно средств'));
       } else if (reason === 'own_beat') {
         setStatus(t('Нельзя купить свой бит'));
@@ -402,7 +396,6 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
       return;
     }
 
-  // Успешная покупка — обновляем состояние и профиль
     await refreshProfile();
     setOwnedBeats((prev) => new Set(prev).add(beat.id));
     setStatus(t(`Бит куплен! Автор получил ${data.author_received} ${data.currency === 'gem' ? 'Gem' : 'монет'}`));
