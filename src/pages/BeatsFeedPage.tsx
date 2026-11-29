@@ -418,15 +418,12 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
     }
 
   // 4. Маппим счётчики в Map
-    const uniqueMap = new Map<string, number>();
-    (uniqueCounts ?? []).forEach((r: { beat_id: string; unique_plays: number }) => {
-      uniqueMap.set(r.beat_id, r.unique_plays);
-    });
-
-    const monthlyMap = new Map<string, number>();
-    (monthlyCounts ?? []).forEach((r: { beat_id: string; monthly_plays: number }) => {
-      monthlyMap.set(r.beat_id, r.monthly_plays);
-    });
+    const beatsWithStats = fetchedBeats.map((beat) => ({
+      ...beat,
+  // play_count оставляем из таблицы beats (общий счётчик за всё время)
+      unique_plays: uniqueMap.get(beat.id) ?? 0,  // уникальные пользователи за всё время
+      monthly_plays: monthlyMap.get(beat.id) ?? 0,  // уникальные пользователи за 30 дней
+    }));
 
   // 5. Создаём биты со статистикой
     const beatsWithStats = fetchedBeats.map((beat) => ({
