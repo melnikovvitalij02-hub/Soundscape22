@@ -7,7 +7,11 @@ import { useLocale } from '@/context/LocaleContext';
 const BAR_COUNT = 28;
 const SIGNED_URL_TTL_SECONDS = 3600;
 
-function buildWaveform(seed: string): number[] {
+function buildWaveform(seed: string | null | undefined): number[] {
+  if (!seed) {
+    // Детерминированный дефолт, если path пустой
+    return Array.from({ length: BAR_COUNT }, (_, i) => 0.3 + ((i * 37) % 60) / 100);
+  }
   let h = 2166136261;
   for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619) >>> 0;
   return Array.from({ length: BAR_COUNT }, () => {
