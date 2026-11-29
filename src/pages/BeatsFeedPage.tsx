@@ -345,7 +345,11 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
       const beatIds = beats.map((b) => b.id);
       const { data } = await supabase
         .from('beat_purchases')
-        .select('beat_id, buyer_id, profiles!buyer_id(username)')
+        .select(`
+          beat_id,
+          buyer_id,
+          profiles:buyer_id (username)
+        `)
         .in('beat_id', beatIds);
       if (data) {
         const map: Record<string, string> = {};
