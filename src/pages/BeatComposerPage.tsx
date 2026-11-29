@@ -1022,6 +1022,18 @@ export default function BeatComposerPage({ isActive = true }: { isActive?: boole
   const [bars, setBars] = useState(1); // 1–256 bars, each bar = 16 steps
   const [trackSearch, setTrackSearch] = useState('');
   const [editingBpm, setEditingBpm] = useState<number | null>(null);
+  const handleBarsChange = (newBars: number) => {
+    const newTotal = STEPS * newBars;
+    setTracks((prev) => prev.map((track) => {
+      const newSteps = new Array(newTotal).fill(false);
+    // Копируем старые шаги
+      track.steps.forEach((step, i) => {
+        if (i < newTotal) newSteps[i] = step;
+      });
+      return { ...track, steps: newSteps };
+    }));
+    setBars(newBars);
+  };
 
   const [pubCommentAccess, setPubCommentAccess] = useState<'all' | 'premium' | 'nobody'>('all');
   const [pubPriceGem, setPubPriceGem] = useState(100);
