@@ -413,6 +413,11 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
       p_beat_ids: fetchedBeats.map((b) => b.id),
     });
 
+    const monthlyMap = new Map<string, number>();
+      (monthlyCounts ?? []).forEach((r: { beat_id: string; monthly_plays: number }) => {
+        monthlyMap.set(r.beat_id, r.monthly_plays);
+      });
+
     if (mcError) {
       console.error('get_monthly_play_count_batch error:', mcError);
     }
