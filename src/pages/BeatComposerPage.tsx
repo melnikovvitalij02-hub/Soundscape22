@@ -394,12 +394,13 @@ export function makeSound(
       void loadInstrumentSamples(ctx, type).then(() => {
         const samples = getCachedSamples(ctx, type);
         if (samples && stepPitch !== undefined) {
-          playSampledNote(ctx, samples, type, Math.round(stepPitch) + (effects.pitch || 0) + (effects.finePitch || 0), actualTime, duration, packVolume, masterGain);
+        // Подключаем к цепочке эффектов вместо masterGain
+          playSampledNote(ctx, samples, type, Math.round(stepPitch) + (effects.pitch || 0) + (effects.finePitch || 0), actualTime, duration, packVolume, hasEffects ? chainInput : masterGain);
         }
       }).catch(() => undefined);
     }
     return;
-  }
+  } 
 
   switch (type) {
     case 'kick': {
