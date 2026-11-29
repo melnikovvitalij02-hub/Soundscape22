@@ -21,8 +21,8 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastSentId, setLastSentId] = useState<string | null>(null);
-  const [stickers, setStickers] = useState<Sticker[]>([]);
-  const [ownedStickerIds, setOwnedStickerIds] = useState<Set<string>>(new Set());
+  //const [stickers, setStickers] = useState<Sticker[]>([]);
+  //const [ownedStickerIds, setOwnedStickerIds] = useState<Set<string>>(new Set());
   //const [showStickerPanel, setShowStickerPanel] = useState(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
