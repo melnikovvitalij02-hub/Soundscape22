@@ -1065,14 +1065,15 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
                     <button
                       onClick={() => toggleLike(beat)}
                       className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                        isLiked
-                          ? 'bg-theme-danger/15 text-theme-danger'
-                          : 'bg-theme-surface2 text-theme-muted hover:text-theme-text'
+                      isLiked
+                      ? 'bg-theme-danger/15 text-theme-danger'
+                      : 'bg-theme-surface2 text-theme-muted hover:text-theme-text'
                       }`}
                     >
                       <Heart className="w-4 h-4" fill={isLiked ? 'currentColor' : 'none'} />
                       {likeCount}
                     </button>
+
                     <button
                       onClick={() => toggleComments(beat.id)}
                       className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-theme-surface2 text-theme-muted hover:text-theme-text transition-colors"
@@ -1080,38 +1081,66 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
                       <MessageCircle className="w-4 h-4" />
                       {cCount}
                     </button>
+
                     {!ownBeat && (
-                    <button
-                      onClick={() => setSupportOpenFor(beat.id)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-theme-surface2 text-theme-muted hover:text-theme-warning transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
->
-                      <Gem className="w-4 h-4" /> {t('Поддержать')}
-                    </button>
+                      <button
+                        onClick={() => setSupportOpenFor(beat.id)}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-theme-surface2 text-theme-muted hover:text-theme-warning transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                      >
+                        <Gem className="w-4 h-4" /> {t('Поддержать')}
+                      </button>
                     )}
+
+  {/* Плашка "Куплено" с именем покупателя */}
+                    {purchasedBy[beat.id] && (
+                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-theme-success/15 text-theme-success text-xs font-medium">
+                        <Check className="w-3 h-3" /> {t('Куплено')}: {purchasedBy[beat.id]}
+                      </span>
+                    )}
+
+  {/* Кнопки покупки/скачивания */}
                     {isPaid ? (
                       ownedBeats.has(beat.id) ? (
-                        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-theme-success/15 text-theme-success text-xs font-medium">
-                          <Check className="w-3 h-3" /> {t('Куплено')}
-                        </span>
+                        <button
+                          onClick={() => downloadBeat(beat)}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-theme-success/15 text-theme-success hover:opacity-80"
+                        >
+                          <Download className="w-4 h-4" /> {t('Скачать')}
+                        </button>
                       ) : (
-                        <button onClick={() => handleBuyBeat(beat)} disabled={buyingBeatId === beat.id}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-theme-warning/15 text-theme-warning hover:opacity-80 disabled:opacity-50">
-                          {buyingBeatId === beat.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
+                        <button
+                          onClick={() => handleBuyBeat(beat)}
+                          disabled={buyingBeatId === beat.id}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-theme-warning/15 text-theme-warning hover:opacity-80 disabled:opacity-50"
+                        >
+                          {buyingBeatId === beat.id ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <Lock className="w-4 h-4" />
+                          )}
                           {t('Купить за')} {beat.price_gem} Gem
                         </button>
                       )
-                    ) : ...}
+                    ) : beat.download_access !== 'nobody' ? (
+                      <button
+                        onClick={() => downloadBeat(beat)}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-theme-success/15 text-theme-success hover:opacity-80 transition-opacity"
+                      >
+                        <Download className="w-4 h-4" /> {t('Скачать')}
+                      </button>
+                    ) : null}
+
                     {isPlaying && (
                       <div className="w-full">
                         <TrackProgress
                           progress={
                             beat.audio_url
-                              ? audioDuration > 0
-                                ? audioProgress / audioDuration
-                                : 0
-                              : seqTotal > 0
-                              ? seqPos / seqTotal
-                              : 0
+                            ? audioDuration > 0
+                            ? audioProgress / audioDuration
+                            : 0
+                            : seqTotal > 0
+                            ? seqPos / seqTotal
+                            : 0
                           }
                           onSeek={(ratio) => {
                             if (beat.audio_url) {
@@ -1130,17 +1159,17 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
                           onToggleLoop={() => setLoopOn((v) => !v)}
                           timeLabel={
                             beat.audio_url
-                              ? `${formatTime(audioProgress)} / ${formatTime(audioDuration)}`
-                              : `${seqPos + 1}/${seqTotal}`
+                            ? `${formatTime(audioProgress)} / ${formatTime(audioDuration)}`
+                            : `${seqPos + 1}/${seqTotal}`
                           }
                         />
-                        <button
-                          onClick={stopPlayback}
-                          className="mt-2 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-theme-danger text-white transition-colors"
-                        >
-                          <Pause className="w-4 h-4" /> {t('Стоп')}
-                        </button>
-                      </div>
+                      <button
+                        onClick={stopPlayback}
+                        className="mt-2 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-theme-danger text-white transition-colors"
+                      >
+                        <Pause className="w-4 h-4" /> {t('Стоп')}
+                      </button>
+                    </div>
                     )}
                   </div>
 
