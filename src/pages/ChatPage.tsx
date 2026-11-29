@@ -83,7 +83,7 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
     if (fetchError) {
       setError(tRef.current('Не удалось загрузить сообщения. Проверь подключение.'));
     } else if (data) {
-      setMessages(data as ChatMessage[]);
+      setMessages((data as any[]).map(normalizeMessage));
     }
     setLoading(false);
   }, []);
