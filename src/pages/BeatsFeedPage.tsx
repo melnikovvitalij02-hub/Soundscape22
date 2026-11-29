@@ -1069,6 +1069,11 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
                                 className="w-full px-3 py-2 text-left text-sm text-theme-text hover:bg-theme-surface2 flex items-center gap-2">
                                 <Download className="w-4 h-4" /> {t('Скачать')}
                               </button>
+                              {ownedBeats.has(beat.id) && (
+                                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-theme-success/15 text-theme-success text-xs font-medium">
+                                  <Check className="w-3 h-3" /> {t('Куплено')}
+                                </span>
+                              )}
                               <button onClick={() => { setEditingBeat(beat); setEditForm({ description: beat.description || '', download_access: beat.download_access || 'premium', comment_access: beat.comment_access || 'all', price_gem: beat.price_gem || 100, price_coin: beat.price_coin || 1000, is_hot: beat.is_hot || false }); setMenuOpenBeatId(null); }} className="w-full px-3 py-2 text-left text-sm text-theme-text hover:bg-theme-surface2 flex items-center gap-2"><Sliders className="w-4 h-4" /> {t('Настройки доступа')}</button>
                             </div>
                           )}
