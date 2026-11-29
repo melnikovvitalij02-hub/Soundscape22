@@ -343,21 +343,33 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
     if (beats.length === 0) return;
     (async () => {
       const beatIds = beats.map((b) => b.id);
-      const { data } = await supabase
+    
+    // 1. Получаем покупки
+      const { data: purchases } = await supabase
         .from('beat_purchases')
-        .select(`
-          beat_id,
-          buyer_id,
-          profiles:buyer_id (username)
-        `)
+        .select('beat_id, buyer_id')
         .in('beat_id', beatIds);
-      if (data) {
-        const map: Record<string, string> = {};
-        (data as any[]).forEach((p) => {
-          map[p.beat_id] = p.profiles?.username || 'Пользователь';
-        });
-        setPurchasedBy(map);
+    
+      if (!purchases || purchases.length === 0) {
+        setPurchasedBy({});
+        return;
       }
+    
+    // 2. Получаем имена покупателей отдельным запросом
+      const buyerIds = [...new Set(purchases.map((p) => p.buyer_id))];
+      const { data: buyers } = await supabase
+        .from('profiles')
+        .select('id, username')
+        .in('id', buyerIds);
+    
+      const buyerMap = new Map((buyers || []).map((b) => [b.id, b.username]));
+    
+    // 3. Формируем итоговый map
+      const map: Record<string, string> = {};
+      purchases.forEach((p) => {
+        map[p.beat_id] = buyerMap.get(p.buyer_id) || 'Пользователь';
+      });
+      setPurchasedBy(map);
     })();
   }, [beats]);
 
