@@ -62,6 +62,12 @@ export default function PublishBeatModal({ onClose, onPublished, composerData }:
 
   const handleSubmit = async () => {
     if (!profile || !title.trim()) return;
+
+    if (downloadAccess === 'paid' && !profile?.is_premium) {
+      setError(t('Продажа доступна только Premium'));
+      setSubmitting(false);
+      return;
+    }
     
   // Проверка кулдауна
     setCooldownError(null);
