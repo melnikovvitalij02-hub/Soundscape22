@@ -485,21 +485,10 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
   }, [fetchBeats]);
 
   useEffect(() => {
-    if (!profile || beats.length === 0) return;
+    if (beats.length === 0) return;
     const beatIds = beats.map((b) => b.id);
     (async () => {
-      const { data: myLikes } = await supabase
-        .from('beat_likes')
-        .select('beat_id')
-        .eq('user_id', profile.id)
-        .in('beat_id', beatIds);
-      if (myLikes) {
-        setLikedBeats((prev) => {
-          const next = new Set(prev);
-          myLikes.forEach((l) => next.add(l.beat_id));
-          return next;
-        });
-      }
+    // Загружаем лайки (для всех, не только авторизованных)
       const { data: counts } = await supabase
         .from('beat_likes')
         .select('beat_id')
@@ -511,6 +500,8 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
         });
         setLikeCounts((prev) => ({ ...prev, ...map }));
       }
+
+    // Загружаем комментарии
       const { data: cc } = await supabase
         .from('beat_comments')
         .select('beat_id')
@@ -521,6 +512,22 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
           ccMap[c.beat_id] = (ccMap[c.beat_id] || 0) + 1;
         });
         setCommentCounts((prev) => ({ ...prev, ...ccMap }));
+      }
+
+    // Загружаем мои лайки (только для авторизованных)
+      if (profile) {
+        const { data: myLikes } = await supabase
+          .from('beat_likes')
+          .select('beat_id')
+          .eq('user_id', profile.id)
+          .in('beat_id', beatIds);
+        if (myLikes) {
+          setLikedBeats((prev) => {
+            const next = new Set(prev);
+            myLikes.forEach((l) => next.add(l.beat_id));
+            return next;
+          });
+        }
       }
     })();
   }, [profile, beats]);
