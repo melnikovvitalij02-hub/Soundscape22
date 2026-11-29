@@ -62,31 +62,24 @@ export default function PublishBeatModal({ onClose, onPublished, composerData }:
 
   const handleSubmit = async () => {
     if (!profile || !title.trim()) return;
-
-    if (downloadAccess === 'paid' && !profile?.is_premium) {
-      setError(t('Продажа доступна только Premium'));
-      setSubmitting(false);
-      return;
-    }
-    
-  // Проверка кулдауна
-    setCooldownError(null);
-    const { data: canPublish, error: cooldownErr } = await supabase.rpc('check_publish_cooldown');
-    if (cooldownErr) {
-      setError(t('Ошибка проверки ограничений'));
-      setSubmitting(false);
-      return;
-    }
-    if (!canPublish?.ok) {
-      const secs = canPublish?.remaining_seconds || 0;
-      const mins = Math.ceil(secs / 60);
-      setCooldownError(t(`Следующая публикация через ${mins} мин.`));
-      return;
-    }
-
+  
     setSubmitting(true);
     setError(null);
+    setCooldownError(null);
+
     try {
+    // 1. Проверяем кулдаун
+      const { data: cooldownData } = await supabase.rpc('check_publish_cooldown');
+    
+      if (!cooldownData?.ok) {
+        const seconds = cooldownData?.remaining_seconds || 0;
+        const minutes = Math.ceil(seconds / 60);
+        setCooldownError(t(`Подождите ${minutes} мин. перед следующей публикацией`));
+        setSubmitting(false);
+        return;
+      }
+
+    // 2. Публикуем бит через RPC
       let audio_url: string | null = null;
       let beat_data: any = null;
 
@@ -101,66 +94,51 @@ export default function PublishBeatModal({ onClose, onPublished, composerData }:
       }
 
       if (isComposerMode && composerData) {
-        beat_data = { tracks: composerData.tracks, bpm: composerData.bpm, bars: composerData.bars, genre: composerData.genre };
+        beat_data = { 
+          tracks: composerData.tracks, 
+          bpm: composerData.bpm, 
+          bars: composerData.bars, 
+          genre: composerData.genre 
+        };
       }
 
-      // Republish with the same title updates the existing beat instead of failing
-      const { data: existing } = await supabase
-        .from('beats')
-        .select('id')
-        .eq('user_id', profile.id)
-        .ilike('title', title.trim())
-        .maybeSingle();
+      const { data: result, error: publishError } = await supabase.rpc('publish_beat', {
+        p_title: title.trim(),
+        p_genre: genre.trim() || 'Не указан',
+        p_bpm: bpm,
+        p_data: beat_data,
+        p_cover_url: null,
+        p_audio_url: audio_url,
+        p_price_gem: profile.is_premium ? priceGem : 0,
+        p_price_coin: profile.is_premium ? priceCoin : 0,
+        p_download_access: downloadAccess,
+        p_comment_access: commentAccess,
+        p_is_hot: profile.is_premium ? isHot : false,
+      });
 
-      if (existing) {
-        const { error: updErr } = await supabase.from('beats').update({
-          title: title.trim(),
-          genre: genre.trim() || 'Не указан',
-          bpm,
-          ...(audio_url ? { audio_url } : {}),
-          ...(beat_data ? { data: beat_data } : {}),
-          description: description.trim() || null,
-          download_access: downloadAccess,
-          comment_access: commentAccess,
-          price_gem: downloadAccess === 'paid' && profile?.is_premium ? priceGem : 0,
-          is_hot: isComposerMode && profile.is_premium ? isHot : false,
-          is_public: true,
-        }).eq('id', (existing as { id: string }).id).eq('user_id', profile.id).select('id').maybeSingle();
-        if (updErr) throw updErr;
-        onPublished((existing as { id: string }).id);
+      if (publishError) throw publishError;
+
+      if (!result?.ok) {
+        const reason = result?.reason;
+        if (reason === 'premium_required') {
+          setError(t('Продажа битов доступна только Premium-пользователям'));
+        } else if (reason === 'cooldown') {
+          const seconds = result?.remaining_seconds || 0;
+          const minutes = Math.ceil(seconds / 60);
+          setCooldownError(t(`Подождите ${minutes} мин. перед следующей публикацией`));
+        } else if (reason === 'beat_limit') {
+          setError(t('Достигнут лимит битов. Удалите старые или оформите Premium'));
+        } else if (reason === 'invalid_title') {
+          setError(t('Название должно быть от 1 до 100 символов'));
+        } else {
+          setError(t('Не удалось опубликовать бит'));
+        }
+        setSubmitting(false);
         return;
       }
 
-      const { data: beat, error: insErr } = await supabase.from('beats').insert({
-        user_id: profile.id,
-        title: title.trim(),
-        genre: genre.trim() || 'Не указан',
-        bpm,
-        audio_url,
-        data: beat_data,
-        play_count: 0,
-        description: description.trim() || null,
-        download_access: downloadAccess,
-        comment_access: commentAccess,
-        price_gem: downloadAccess === 'paid' && profile?.is_premium ? priceGem : 0,
-        price_coin: 0,
-        is_hot: isComposerMode && profile.is_premium ? isHot : false,
-        is_public: true,
-      }).select('id').maybeSingle();
-
-      if (beat) {
-        await supabase.from('projects').insert({
-          user_id: profile.id,
-          name: title.trim(),
-          data: beat_data || { tracks: [], bpm, bars: 1 },
-          genre: genre.trim() || 'Не указан',
-          bpm,
-          beat_id: beat.id,
-        });
-      }
-
-      if (insErr || !beat) throw insErr;
-      onPublished(beat.id);
+    // Успех
+      onPublished(result.beat_id);
     } catch (err: any) {
       console.error('Publish error:', err);
       setError(t('Не удалось опубликовать. Попробуйте ещё раз'));
