@@ -128,7 +128,7 @@ function createTrack(preset: Omit<Track, 'id' | 'steps' | 'muted'>): Track {
   return {
     ...preset,
     id: crypto.randomUUID(),
-    steps: Array(STEPS).fill(false),
+    steps: Array(STEPS * bars).fill(false),
     muted: false,
   };
 }
