@@ -363,22 +363,48 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
 
   const handleBuyBeat = async (beat: Beat) => {
     if (!profile || isGuest) return;
+  
+  // Не даём нажать кнопку дважды
+    if (buyingBeatId === beat.id) return;
+  
     setBuyingBeatId(beat.id);
+    setStatus(null);
+
     const { data, error } = await supabase.rpc('purchase_beat', { p_beat_id: beat.id });
-    if (!data?.ok && data?.reason === 'already_purchased') {
-      setStatus(t('Вы уже купили этот бит'));
-      setBuyingBeatId(null);
+  
+    setBuyingBeatId(null);
+
+    if (error) {
+      console.error('purchase_beat error:', error);
+      setStatus(t('Ошибка при покупке бита'));
       return;
     }
-    if (error) console.error('purchase_beat error:', error);
+
     if (!data?.ok) {
-      setStatus(data?.reason === 'insufficient' ? t('Недостаточно средств') : t('Не удалось купить бит'));
-      setBuyingBeatId(null);
+      const reason = data?.reason;
+      if (reason === 'already_purchased') {
+      // Бит уже куплен — просто обновляем локальное состояние
+        setOwnedBeats((prev) => new Set(prev).add(beat.id));
+        setStatus(t('Этот бит уже в вашей коллекции'));
+        setTimeout(() => setStatus(null), 3000);
+        return;
+      }
+      if (reason === 'insufficient') {
+        setStatus(t('Недостаточно средств'));
+      } else if (reason === 'own_beat') {
+        setStatus(t('Нельзя купить свой бит'));
+      } else if (reason === 'free_beat') {
+        setStatus(t('Этот бит бесплатный — просто скачайте его'));
+      } else {
+        setStatus(t('Не удалось купить бит'));
+      }
+      setTimeout(() => setStatus(null), 3000);
       return;
     }
+
+  // Успешная покупка — обновляем состояние и профиль
     await refreshProfile();
     setOwnedBeats((prev) => new Set(prev).add(beat.id));
-    setBuyingBeatId(null);
     setStatus(t(`Бит куплен! Автор получил ${data.author_received} ${data.currency === 'gem' ? 'Gem' : 'монет'}`));
     setTimeout(() => setStatus(null), 3000);
   };
