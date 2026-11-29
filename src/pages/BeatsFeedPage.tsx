@@ -1139,10 +1139,11 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
                       </button>
                     )}
 
-  {/* Плашка "Куплено" с именем покупателя */}
-                    {purchasedBy[beat.id] && (
+                    {/* Плашка "Куплено" — вне тернарника */}
+                    {purchasedBy[beat.id] && !ownBeat && (
                       <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-theme-success/15 text-theme-success text-xs font-medium">
-                        <Check className="w-3 h-3" /> {t('Куплено')}: {purchasedBy[beat.id]}
+                        <Check className="w-3 h-3" />
+                        {t('Куплено')}: {purchasedBy[beat.id]}
                       </span>
                     )}
 
