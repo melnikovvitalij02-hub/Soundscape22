@@ -338,7 +338,7 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
                       } ${isPending ? 'opacity-60' : ''} ${isSticker ? 'bg-transparent p-0' : ''}`}
                     >
                       {isSticker ? (
-                        <span className="text-4xl">{stickerEmoji || msg.content}</span>
+                        <span className="text-4xl">{msg.content}</span>
                       ) : msg.voice_path ? (
                         <VoiceMessagePlayer path={msg.voice_path} duration={msg.voice_duration ?? 0} isMine={isOwn} />
                       ) : (
