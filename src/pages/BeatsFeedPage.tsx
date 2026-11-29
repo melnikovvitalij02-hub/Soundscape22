@@ -370,12 +370,12 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
   const handleBuyBeat = async (beat: Beat) => {
     if (!profile || isGuest) return;
     setBuyingBeatId(beat.id);
+    const { data, error } = await supabase.rpc('purchase_beat', { p_beat_id: beat.id });
     if (!data?.ok && data?.reason === 'already_purchased') {
       setStatus(t('Вы уже купили этот бит'));
       setBuyingBeatId(null);
       return;
     }
-    const { data, error } = await supabase.rpc('purchase_beat', { p_beat_id: beat.id });
     if (error) console.error('purchase_beat error:', error);
     if (!data?.ok) {
       setStatus(data?.reason === 'insufficient' ? t('Недостаточно средств') : t('Не удалось купить бит'));
