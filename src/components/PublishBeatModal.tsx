@@ -75,7 +75,7 @@ export default function PublishBeatModal({ onClose, onPublished, composerData }:
   
     if (!canPublish) {
       const isPremiumUser = profile.is_premium === true;
-      const hours = isPremiumUser ? 2 : 6;
+      const hours = isPremiumUser ? 1 : 3;
       setCooldownError(
         t(`Вы можете публиковать треки не чаще, чем раз в ${hours} часов${isPremiumUser ? ' (Premium)' : ''}. Купите буст в магазине, чтобы снять ограничение.`)
       );
@@ -90,7 +90,7 @@ export default function PublishBeatModal({ onClose, onPublished, composerData }:
 
       if (!isComposerMode && file) {
         const ext = /\.wav$/i.test(file.name) ? 'wav' : 'mp3';
-        const path = `${profile.id}/${crypto.randomUUID()}.${ext}`;
+        const path = `${profile.id}/${crypto.randomUUWID()}.${ext}`;
         const { error: upErr } = await supabase.storage.from('beat-audio').upload(path, file, {
           contentType: ext === 'wav' ? 'audio/wav' : 'audio/mpeg',
         });
