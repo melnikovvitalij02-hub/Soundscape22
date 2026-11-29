@@ -145,7 +145,7 @@ export default function HomePage({ setPage }: { setPage: (p: Page) => void }) {
             </div>
             <div className="soundscape-intro-feature">
               <Sparkles className="w-5 h-5" />
-              <span>{t('ИИ-генерация')}</span>
+              <span>{t('Аккорды')}</span>
             </div>
             <div className="soundscape-intro-feature">
               <TrendingUp className="w-5 h-5" />
