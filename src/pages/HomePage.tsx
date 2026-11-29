@@ -31,8 +31,8 @@ const stars = [
 
 const quickLinks: { id: Page; label: string; icon: typeof Music2; desc: string }[] = [
   { id: 'beat', label: 'Создать бит', icon: Drum, desc: 'Секвенсор ритмов' },
-  { id: 'coach', label: 'ИИ Тренер', icon: Brain, desc: 'Анализ твоих битов' },
-  { id: 'studio', label: 'Открыть студию', icon: Mic, desc: 'ИИ-генерация треков' },
+  { id: 'coach', label: 'Тренер', icon: Brain, desc: 'Анализ твоих битов' },
+  { id: 'studio', label: 'Открыть студию аккордов', icon: Mic, desc: 'Студия подбора аккордов' },
   { id: 'trending', label: 'Горящие треки', icon: TrendingUp, desc: 'Что слушают сейчас' },
 ];
 
