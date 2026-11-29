@@ -100,7 +100,7 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
           setMessages((prev) => {
             const exists = prev.some((m) => m.id === (payload.new as ChatMessage).id);
             if (exists) return prev;
-            return [...prev, payload.new as ChatMessage];
+            return [...prev, normalizeMessage(payload.new)];
           });
         }
       )
