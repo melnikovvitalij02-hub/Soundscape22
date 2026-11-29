@@ -10,7 +10,7 @@ const YOOMONEY_WALLET = '4100119640056035';
 const SUCCESS_URL = `${window.location.origin}/payment-success`;
 
 const PREMIUM_FEATURES = [
-  { icon: Music, label: 'Безлимитные дорожки в секвенсоре' },
+  { icon: Music, label: '60 дорожек в секвенсоре' },
   { icon: Headphones, label: 'Все звуки, инструменты и Pro-эффекты' },
   { icon: Check, label: 'Экспорт в MIDI и без водяного знака' },
   { icon: Zap, label: 'Скачивание любых битов и продажных' },
@@ -21,7 +21,7 @@ const PREMIUM_FEATURES = [
 ];
 
 const COMPARISON: { feature: string; free: string | boolean; premium: string | boolean }[] = [
-  { feature: 'Дорожки в секвенсоре', free: '3', premium: 'Безлимит' },
+  { feature: 'Дорожки в секвенсоре', free: '15', premium: '60'' },
   { feature: 'Базовые эффекты (Reverb, Delay, Filter, Pitch)', free: true, premium: true },
   { feature: 'Pro-эффекты (Distortion, Bitcrush, Compressor, EQ, Pan)', free: false, premium: true },
   { feature: 'Все инструменты', free: false, premium: true },
