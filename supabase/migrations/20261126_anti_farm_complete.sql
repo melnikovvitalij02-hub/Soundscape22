@@ -244,7 +244,7 @@ GRANT EXECUTE ON FUNCTION claim_like_xp(UUID) TO authenticated;
 --    за 30 дней для рейтинга Горящих треков
 -- ============================================================
 -- Обновляем функцию record_unique_play_30d
-CREATE OR REPLACE FUNCTION record_unique_play_30d(p_beat_id UUID)
+CREATE OR REPLACE FUNCTION public.record_unique_play_30d(p_beat_id UUID)
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -252,26 +252,45 @@ SET search_path = public
 AS $$
 DECLARE
   v_listener UUID := auth.uid();
-  v_last TIMESTAMP WITH TIME ZONE;
+  v_last_listen TIMESTAMPTZ;
+  v_should_give_xp BOOLEAN := false;
 BEGIN
   IF v_listener IS NULL THEN
-    RETURN jsonb_build_object('counted', false);
+    RETURN jsonb_build_object('counted', false, 'reason', 'not_authenticated');
   END IF;
 
-  SELECT MAX(listened_at) INTO v_last FROM beat_listens
+  IF EXISTS (
+    SELECT 1 FROM public.beats
+    WHERE id = p_beat_id AND user_id = v_listener
+  ) THEN
+    RETURN jsonb_build_object('counted', false, 'reason', 'own_beat');
+  END IF;
+
+  -- Проверяем, было ли прослушивание за последние 30 дней
+  SELECT MAX(listened_at) INTO v_last_listen
+  FROM public.beat_listens
   WHERE beat_id = p_beat_id AND listener_id = v_listener;
 
-  IF v_last IS NULL OR v_last < NOW() - INTERVAL '30 days' THEN
-    INSERT INTO beat_listens (beat_id, listener_id, listened_at)
-    VALUES (p_beat_id, v_listener, NOW());
-    UPDATE beats SET play_count = play_count + 1 WHERE id = p_beat_id;
-    RETURN jsonb_build_object('counted', true);
+  -- Всегда записываем прослушивание
+  INSERT INTO public.beat_listens (beat_id, listener_id, listened_at)
+  VALUES (p_beat_id, v_listener, NOW());
+
+  -- Увеличиваем общий счётчик
+  UPDATE public.beats
+  SET play_count = COALESCE(play_count, 0) + 1
+  WHERE id = p_beat_id;
+
+  -- XP даём только если не было прослушивания за 30 дней
+  IF v_last_listen IS NULL OR v_last_listen < NOW() - INTERVAL '30 days' THEN
+    v_should_give_xp := true;
   END IF;
 
-  RETURN jsonb_build_object('counted', false);
+  RETURN jsonb_build_object('counted', true, 'give_xp', v_should_give_xp);
 END;
 $$;
-GRANT EXECUTE ON FUNCTION record_unique_play_30d(UUID) TO authenticated;
+
+GRANT EXECUTE ON FUNCTION public.record_unique_play_30d(UUID) TO authenticated, service_role;
+NOTIFY pgrst, 'reload schema';
 
 -- ============================================================
 -- 5. Функция count_anon_play — для гостей (без наград)
