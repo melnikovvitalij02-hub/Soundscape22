@@ -425,14 +425,7 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
       monthly_plays: monthlyMap.get(beat.id) ?? 0,  // уникальные пользователи за 30 дней
     }));
 
-  // 5. Создаём биты со статистикой
-    const beatsWithStats = fetchedBeats.map((beat) => ({
-      ...beat,
-      play_count: uniqueMap.get(beat.id) ?? 0,
-      monthly_plays: monthlyMap.get(beat.id) ?? 0,
-    }));
-
-  // 6. Получаем авторов
+  // 5. Получаем авторов
     const userIds = [...new Set(beatsWithStats.map((beat) => beat.user_id))];
     if (userIds.length === 0) return beatsWithStats;
 
