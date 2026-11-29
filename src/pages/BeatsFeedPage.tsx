@@ -370,6 +370,11 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
   const handleBuyBeat = async (beat: Beat) => {
     if (!profile || isGuest) return;
     setBuyingBeatId(beat.id);
+    if (!data?.ok && data?.reason === 'already_purchased') {
+      setStatus(t('Вы уже купили этот бит'));
+      setBuyingBeatId(null);
+      return;
+    }
     const { data, error } = await supabase.rpc('purchase_beat', { p_beat_id: beat.id });
     if (error) console.error('purchase_beat error:', error);
     if (!data?.ok) {
@@ -1096,20 +1101,17 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
                     )}
                     {isPaid ? (
                       ownedBeats.has(beat.id) ? (
-                      <button onClick={() => downloadBeat(beat)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-theme-success/15 text-theme-success hover:opacity-80">
-                          <Download className="w-4 h-4" /> {t('Скачать')}
-                        </button>
+                        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-theme-success/15 text-theme-success text-xs font-medium">
+                          <Check className="w-3 h-3" /> {t('Куплено')}
+                        </span>
                       ) : (
-                        <button onClick={() => handleBuyBeat(beat)} disabled={buyingBeatId === beat.id} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-theme-warning/15 text-theme-warning hover:opacity-80 disabled:opacity-50">
+                        <button onClick={() => handleBuyBeat(beat)} disabled={buyingBeatId === beat.id}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-theme-warning/15 text-theme-warning hover:opacity-80 disabled:opacity-50">
                           {buyingBeatId === beat.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
                           {t('Купить за')} {beat.price_gem} Gem
                         </button>
                       )
-                    ) : beat.download_access !== 'nobody' ? (
-                      <button onClick={() => downloadBeat(beat)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-theme-success/15 text-theme-success hover:opacity-80 transition-opacity">
-                        <Download className="w-4 h-4" /> {t('Скачать')}
-                      </button>
-                    ) : null}
+                    ) : ...}
                     {isPlaying && (
                       <div className="w-full">
                         <TrackProgress
