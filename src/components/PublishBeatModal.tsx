@@ -186,35 +186,44 @@ export default function PublishBeatModal({ onClose, onPublished, composerData }:
             <label className="grid gap-1.5"><span className="text-sm font-medium text-theme-text">BPM</span>
               <input type="number" min={40} max={240} value={bpm} disabled={submitting} onChange={(e) => setBpm(Math.min(240, Math.max(40, Number(e.target.value) || 120)))} className={inputCls} /></label>
           </div>
-          <label className="grid gap-1.5"><span className="text-sm font-medium text-theme-text">{t('Кто может скачивать')}</span>
-            <select value={downloadAccess} disabled={submitting} onChange={(e) => setDownloadAccess(e.target.value as any)} className={inputCls}>
+          <label className="grid gap-1.5">
+            <span className="text-sm font-medium text-theme-text">{t('Кто может скачивать')}</span>
+            <select
+              value={downloadAccess}
+              disabled={submitting}
+              onChange={(e) => setDownloadAccess(e.target.value as any)}
+              className={inputCls}
+            >
               <option value="premium">{t('Только Premium')}</option>
-              {!profile?.is_premium && (
-                <div className="mb-3 p-3 rounded-lg bg-theme-warning/10 border border-theme-warning/30">
-                  <p className="text-xs text-theme-warning flex items-center gap-1.5">
-                    <Crown className="w-3.5 h-3.5" />
-                    {t('Продажа битов доступна только Premium-пользователям. Обновите подписку, чтобы устанавливать цену.')}
-                  </p>
-                </div>
-              )}
-
-              <input
-                type="number"
-                min={100}
-                value={priceGem}
-                onChange={(e) => setPriceGem(Math.max(100, Number(e.target.value) || 100))}
-                disabled={!profile?.is_premium}
-                className="... disabled:opacity-40 disabled:cursor-not-allowed"
-                placeholder={t('Цена в Gem (мин. 100)')}
-              />
+              <option value="paid">{t('За Gem')}</option>
               <option value="nobody">{t('Никто')}</option>
-            </select></label>
+            </select>
+          </label>
+
           {downloadAccess === 'paid' && (
-            <div className="p-3 rounded-xl border border-theme-warning/30 bg-theme-warning/10">
-              <label className="grid gap-1.5"><span className="text-xs font-medium text-theme-warning">Цена в Gem (мин. 100)</span>
-                <input type="number" min={100} value={priceGem} onChange={(e) => setPriceGem(Math.max(100, Number(e.target.value) || 100))} disabled={!profile?.is_premium} className={inputCls} /></label>
-            </div>
-            )}
+            profile?.is_premium ? (
+              <div className="p-3 rounded-xl border border-theme-warning/30 bg-theme-warning/10">
+                <label className="grid gap-1.5">
+                  <span className="text-xs font-medium text-theme-warning">{t('Цена в Gem (мин. 100)')}</span>
+                  <input
+                    type="number"
+                    min={100}
+                    value={priceGem}
+                    onChange={(e) => setPriceGem(Math.max(100, Number(e.target.value) || 100))}
+                    className={inputCls}
+                  />
+                </label>
+              </div>
+            ) : (
+              <div className="p-3 rounded-xl border border-theme-warning/30 bg-theme-warning/10">
+                <p className="text-xs text-theme-warning flex items-center gap-1.5">
+                  <Crown className="w-3.5 h-3.5" />
+                    {t('Продажа битов доступна только Premium-пользователям')}
+                </p>
+              </div>
+            )
+          )}
+          
           <label className="grid gap-1.5"><span className="text-sm font-medium text-theme-text">{t('Кто может комментировать')}</span>
             <select value={commentAccess} disabled={submitting} onChange={(e) => setCommentAccess(e.target.value as any)} className={inputCls}>
               <option value="all">{t('Все')}</option>
