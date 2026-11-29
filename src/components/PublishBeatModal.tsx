@@ -205,7 +205,7 @@ export default function PublishBeatModal({ onClose, onPublished, composerData }:
           {downloadAccess === 'paid' && (
             <div className="p-3 rounded-xl border border-theme-warning/30 bg-theme-warning/10">
               <label className="grid gap-1.5"><span className="text-xs font-medium text-theme-warning">Цена в Gem (мин. 100)</span>
-                <input type="number" min={100} value={priceGem} disabled={submitting} onChange={(e) => setPriceGem(Math.max(100, Number(e.target.value) || 100))} className={inputCls} /></label>
+                <input type="number" min={100} value={priceGem} onChange={(e) => setPriceGem(Math.max(100, Number(e.target.value) || 100))} disabled={!profile?.is_premium} className={inputCls} /></label>
             </div>
             )}
           <label className="grid gap-1.5"><span className="text-sm font-medium text-theme-text">{t('Кто может комментировать')}</span>
