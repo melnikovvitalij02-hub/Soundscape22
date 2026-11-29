@@ -252,43 +252,25 @@ SET search_path = public
 AS $$
 DECLARE
   v_listener UUID := auth.uid();
-  v_last_listen TIMESTAMP WITH TIME ZONE;
-  v_author UUID;
-  v_author_premium BOOLEAN;
-  v_reward INT := 1;
+  v_last TIMESTAMP WITH TIME ZONE;
 BEGIN
   IF v_listener IS NULL THEN
     RETURN jsonb_build_object('counted', false);
   END IF;
 
-  SELECT MAX(listened_at) INTO v_last_listen
-  FROM beat_listens
+  SELECT MAX(listened_at) INTO v_last FROM beat_listens
   WHERE beat_id = p_beat_id AND listener_id = v_listener;
 
-  IF v_last_listen IS NULL OR v_last_listen < NOW() - INTERVAL '30 days' THEN
+  IF v_last IS NULL OR v_last < NOW() - INTERVAL '30 days' THEN
     INSERT INTO beat_listens (beat_id, listener_id, listened_at)
     VALUES (p_beat_id, v_listener, NOW());
-
     UPDATE beats SET play_count = play_count + 1 WHERE id = p_beat_id;
-
-    SELECT b.user_id, p.is_premium INTO v_author, v_author_premium
-    FROM beats b
-    JOIN profiles p ON b.user_id = p.id
-    WHERE b.id = p_beat_id;
-
-    IF v_author IS NOT NULL AND v_author_premium THEN
-      UPDATE profiles
-      SET donate_coins = donate_coins + v_reward, updated_at = NOW()
-      WHERE id = v_author;
-    END IF;
-
-    RETURN jsonb_build_object('counted', true, 'author_rewarded', v_author_premium);
-  ELSE
-    RETURN jsonb_build_object('counted', false);
+    RETURN jsonb_build_object('counted', true);
   END IF;
+
+  RETURN jsonb_build_object('counted', false);
 END;
 $$;
-
 GRANT EXECUTE ON FUNCTION record_unique_play_30d(UUID) TO authenticated;
 
 -- ============================================================
