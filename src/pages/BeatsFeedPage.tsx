@@ -232,7 +232,7 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
       }
       const savedTracks = beat.data?.tracks;
       const effectiveBpm = beat.data?.bpm || beat.bpm || 120;
-      const bars = beat.data?.bars || 1;
+      const bars = beat.data?.bars;
       const totalSteps = STEPS * bars;
 
       if (savedTracks && savedTracks.length > 0) {
