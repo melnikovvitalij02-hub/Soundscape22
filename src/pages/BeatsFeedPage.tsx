@@ -144,6 +144,8 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
   const [editingBeat, setEditingBeat] = useState<Beat | null>(null);
   const [editForm, setEditForm] = useState({ description: '', download_access: 'premium', comment_access: 'all', price_gem: 100, price_coin: 1000, is_hot: false });
 
+  const [purchasedBy, setPurchasedBy] = useState<Record<string, string>>({});
+
   const saveBeatSettings = async () => {
     if (!editingBeat || !profile) return;
     const { error } = await supabase.from('beats').update({
