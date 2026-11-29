@@ -417,6 +417,16 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
       console.error('get_monthly_play_count_batch error:', mcError);
     }
 
+    const uniqueMap = new Map<string, number>();
+      (uniqueCounts ?? []).forEach((r: { beat_id: string; unique_plays: number }) => {
+        uniqueMap.set(r.beat_id, r.unique_plays);
+      });
+
+    const beatsWithUniquePlays = fetchedBeats.map((beat) => ({
+      ...beat,
+      play_count: uniqueMap.get(beat.id) ?? 0,
+    }));
+
   // 4. Маппим счётчики в Map
     const beatsWithStats = fetchedBeats.map((beat) => ({
       ...beat,
