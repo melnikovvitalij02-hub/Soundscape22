@@ -380,10 +380,10 @@ export default function ShopPage() {
               </div>
               <div className="p-4">
                 <h3 className="text-theme-text font-bold text-base mb-1">{item.name}</h3>
-                <div className="mb-4"><DualPrice gems={item.price_gems} coins={item.price} /></div>
+                <div className="mb-4"><DualPrice gems={item.price_gems} coins={item.price_coins} /></div>
                 {owned ? (equipped ? <OwnedBadge label={t('Установлен')} />
                   : <EquipBtn onClick={() => handleEquipAvatar(item)} equippingId={equipping} id={item.id} />)
-                  : <BuyButtons id={item.id} gems={item.price_gems} coins={item.price} onBuy={(c) => handleBuyAvatar(item, c)} label={t('Купить')} icon={Crown} />}
+                  : <BuyButtons id={item.id} gems={item.price_gems} coins={item.price_coins} onBuy={(c) => handleBuyAvatar(item, c)} label={t('Купить')} icon={Crown} />}
               </div>
             </div>
           );
