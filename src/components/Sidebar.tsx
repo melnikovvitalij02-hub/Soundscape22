@@ -31,12 +31,14 @@ import {
   Flame,
   UserCheck,
   Scale,
+  Sliders,
 } from 'lucide-react';
 import { useLocale } from '@/context/LocaleContext';
 
 export type Page =
   | 'home'
   | 'beat'
+  | 'studio-pro'
   | 'studio'
   | 'chat'
   | 'messages'
@@ -74,6 +76,7 @@ const navGroups: { label: string; icon: typeof Rocket; items: { id: Page; label:
     icon: Sparkles,
     items: [
       { id: 'beat', label: 'Бит-секвенсор', icon: Drum },
+      { id: 'studio-pro', label: 'Studio Pro', icon: Sliders },
       { id: 'feed', label: 'Лента битов', icon: Newspaper },
       //{ id: 'studio', label: 'Текст и вокал', icon: Mic },
       { id: 'cords', label: 'Аккорды', icon: Mic },

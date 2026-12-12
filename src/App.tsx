@@ -8,6 +8,7 @@ import Sidebar, { type Page } from '@/components/Sidebar';
 import Header from '@/components/Header';
 import HomePage from '@/pages/HomePage';
 import BeatComposerPage from '@/pages/BeatComposerPage';
+import StudioProPage from '@/pages/StudioProPage';
 import AIStudioPage from '@/pages/AIStudioPage';
 //import ChordsPage from '@/pages/ChordsPage';
 import ScoreEditorPage from '@/pages/ScoreEditorPage';
@@ -153,6 +154,7 @@ function AppContent() {
       <main ref={mainRef} className={`main-content ${page === 'home' || page === 'about' || page === 'faq' ? '' : 'p-3 sm:p-4 lg:p-6 pb-24'}`}>
           {page === 'home' && <HomePage setPage={setPage} />}
           {page === 'beat' && <BeatComposerPage isActive={page === 'beat'} />}
+          {page === 'studio-pro' && <StudioProPage isActive={page === 'studio-pro'} />}
           {page === 'studio' && <AIStudioPage setPage={setPage} />}
           {page === 'score' && <ScoreEditorPage isActive={page === 'score'} />}
           {page === 'chat' && <ChatPage onNavigateToProfile={navigateToProfile} onNavigateToShop={() => setPage('shop')} onNavigateToMessages={navigateToMessages} />}
