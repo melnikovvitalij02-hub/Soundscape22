@@ -40,6 +40,7 @@ export default function TrendingPage() {
   const [audioDuration, setAudioDuration] = useState(0);
   const [seqPos, setSeqPos] = useState(0);
   const [seqTotal, setSeqTotal] = useState(0);
+  const [playError, setPlayError] = useState<string | null>(null);
 
   const [likedBeats, setLikedBeats] = useState<Set<string>>(new Set());
 
@@ -173,11 +174,20 @@ export default function TrendingPage() {
         setAudioDuration(audio.duration || 0);
       };
       audio.onended = stopPlayback;
+      audio.onerror = () => {
+        stopPlayback();
+        setPlayError(t('Не удалось загрузить аудио этого трека'));
+        window.setTimeout(() => setPlayError(null), 4000);
+      };
       audioElRef.current = audio;
       setAudioProgress(0);
       setAudioDuration(0);
       setPlayingId(beat.beat_id);
-      audio.play().catch(stopPlayback);
+      audio.play().catch(() => {
+        stopPlayback();
+        setPlayError(t('Не удалось воспроизвести аудио этого трека'));
+        window.setTimeout(() => setPlayError(null), 4000);
+      });
       schedulePlayCount(beat.beat_id);
       return;
     }
@@ -318,6 +328,12 @@ export default function TrendingPage() {
           </div>
         </div>
       </div>
+
+      {playError && (
+        <div role="alert" className="mb-6 rounded-xl border border-theme-danger/40 bg-theme-danger/10 p-3 text-sm text-theme-danger">
+          {playError}
+        </div>
+      )}
 
       {loading ? (
         <div className="flex items-center justify-center gap-2 py-16 text-sm text-theme-muted">

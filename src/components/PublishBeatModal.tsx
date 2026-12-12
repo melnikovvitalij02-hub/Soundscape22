@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Loader2, Music, Upload, X, Lock, Flame, Disc3 } from 'lucide-react';
+import { Loader2, Music, Upload, X, Lock, Flame, Disc3, Crown } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useLocale } from '@/context/LocaleContext';
 import { supabase } from '@/lib/supabase';
@@ -19,9 +19,11 @@ type Props = {
   onClose: () => void;
   onPublished: (beatId: string) => void;
   composerData?: ComposerData;
+  // Renders the project to a WAV blob for upload (Studio Pro). Optional.
+  onRenderAudio?: () => Promise<Blob>;
 };
 
-export default function PublishBeatModal({ onClose, onPublished, composerData }: Props) {
+export default function PublishBeatModal({ onClose, onPublished, composerData, onRenderAudio }: Props) {
   const { profile } = useAuth();
   const { t } = useLocale();
   const isComposerMode = Boolean(composerData);
@@ -88,6 +90,18 @@ export default function PublishBeatModal({ onClose, onPublished, composerData }:
         const path = `${profile.id}/${crypto.randomUUID()}.${ext}`;
         const { error: upErr } = await supabase.storage.from('beat-audio').upload(path, file, {
           contentType: ext === 'wav' ? 'audio/wav' : 'audio/mpeg',
+        });
+        if (upErr) throw upErr;
+        audio_url = supabase.storage.from('beat-audio').getPublicUrl(path).data.publicUrl;
+      }
+
+      if (isComposerMode && composerData && onRenderAudio) {
+        // Studio Pro and other render-capable composers upload a real audio file,
+        // so the feed/trending players can play it directly
+        const wavBlob = await onRenderAudio();
+        const path = `${profile.id}/${crypto.randomUUID()}.wav`;
+        const { error: upErr } = await supabase.storage.from('beat-audio').upload(path, wavBlob, {
+          contentType: 'audio/wav',
         });
         if (upErr) throw upErr;
         audio_url = supabase.storage.from('beat-audio').getPublicUrl(path).data.publicUrl;

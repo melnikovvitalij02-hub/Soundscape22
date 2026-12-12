@@ -934,6 +934,7 @@ export default function StudioProPage({ isActive = true }: { isActive?: boolean 
         <PublishBeatModal
           onClose={() => setShowPublishModal(false)}
           onPublished={() => setShowPublishModal(false)}
+          onRenderAudio={() => renderProjectToWav(project)}
           composerData={{
             tracks: project.tracks.map((tr) => ({
               name: tr.name,

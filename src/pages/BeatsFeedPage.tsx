@@ -212,11 +212,20 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
         setAudioDuration(audio.duration || 0);
       };
       audio.onended = stopPlayback;
+      audio.onerror = () => {
+        stopPlayback();
+        setStatus(t('Не удалось загрузить аудио этого бита'));
+        setTimeout(() => setStatus(null), 3500);
+      };
       audioElRef.current = audio;
       setAudioProgress(0);
       setAudioDuration(0);
       setPlayingId(beat.id);
-      audio.play().catch(stopPlayback);
+      audio.play().catch(() => {
+        stopPlayback();
+        setStatus(t('Не удалось воспроизвести аудио этого бита'));
+        setTimeout(() => setStatus(null), 3500);
+      });
       // монетизация: начисление и для аудиотреков через 30 секунд
       if (profile && !isGuest) {
         window.setTimeout(() => {
@@ -241,6 +250,18 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
 
       if (savedTracks && savedTracks.length > 0) {
         const audibleTracks = savedTracks.filter((tr) => !tr.muted);
+        // Studio Pro tracks carry preset/sample types the fallback player can't sound;
+        // say so instead of playing silence
+        const knownTypes = new Set(['kick', 'snare', 'hihat', 'openhat', 'clap', 'tom', 'bass', 'synth', 'pad', 'crash', 'rim', 'perc', 'piano', 'violin', 'guitar', 'flute', 'sax', 'drums']);
+        const makesAnySound = audibleTracks.some((tr) =>
+          tr.steps.some((s) => Boolean(s)) && knownTypes.has(String(tr.type))
+        );
+        if (!makesAnySound) {
+          stopPlayback();
+          setStatus(t('Этот бит создан в Studio Pro без аудиофайла — опубликованный звук недоступен'));
+          setTimeout(() => setStatus(null), 5000);
+          return;
+        }
         stepRef.current = 0;
         setSeqPos(0);
         setSeqTotal(totalSteps);
