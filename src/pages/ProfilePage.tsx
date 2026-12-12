@@ -35,6 +35,7 @@ import {
   MoreVertical,
   Edit2,
   Download,
+  Upload,
 } from 'lucide-react';
 
 const AVATAR_OPTIONS = [
@@ -81,6 +82,8 @@ export default function ProfilePage({
   const [commentError, setCommentError] = useState<string | null>(null);
   const [commentAuthors, setCommentAuthors] = useState<Record<string, Profile>>({});
   const [menuOpenBeatId, setMenuOpenBeatId] = useState<string | null>(null);
+  const attachInputRef = useRef<HTMLInputElement | null>(null);
+  const attachTargetRef = useRef<string | null>(null);
   const [renamingBeat, setRenamingBeat] = useState<Beat | null>(null);
   const [renameValue, setRenameValue] = useState('');
   const [showPrivacy, setShowPrivacy] = useState(false);
@@ -298,6 +301,40 @@ export default function ProfilePage({
       showMessage(t('Этот бит не имеет аудиофайла для скачивания'));
     }
     setMenuOpenBeatId(null);
+  };
+
+  const attachAudio = async (file: File) => {
+    const beatId = attachTargetRef.current;
+    attachTargetRef.current = null;
+    if (!beatId || !profile) return;
+    if (!/\.(wav|mp3)$/i.test(file.name)) {
+      showMessage(t('Выберите файл в формате WAV или MP3'));
+      return;
+    }
+    if (file.size > 30 * 1024 * 1024) {
+      showMessage(t('Файл слишком большой (макс 30 МБ)'));
+      return;
+    }
+    const ext = /\.wav$/i.test(file.name) ? 'wav' : 'mp3';
+    const path = `${profile.id}/${crypto.randomUUID()}.${ext}`;
+    const { error: upErr } = await supabase.storage.from('beat-audio').upload(path, file, {
+      contentType: ext === 'wav' ? 'audio/wav' : 'audio/mpeg',
+    });
+    if (upErr) {
+      showMessage(t('Не удалось загрузить аудио'));
+      return;
+    }
+    const audioUrl = supabase.storage.from('beat-audio').getPublicUrl(path).data.publicUrl;
+    const { data, error } = await supabase.rpc('attach_audio_to_own_beat', {
+      p_beat_id: beatId,
+      p_audio_url: audioUrl,
+    });
+    if (error || !data?.ok) {
+      showMessage(t('Не удалось прикрепить аудио'));
+      return;
+    }
+    setUserBeats((prev) => prev.map((b) => (b.id === beatId ? { ...b, audio_url: audioUrl } : b)));
+    showMessage(t('Аудио прикреплено — трек теперь звучит в ленте'));
   };
 
   const deleteBeat = async (beatId: string) => {
@@ -999,6 +1036,16 @@ export default function ProfilePage({
                         <Edit2 className="w-4 h-4" /> {t('Переименовать')}
                       </button>
                       <button
+                        onClick={() => {
+                          attachTargetRef.current = beat.id;
+                          attachInputRef.current?.click();
+                          setMenuOpenBeatId(null);
+                        }}
+                        className="w-full px-3 py-2 text-left text-sm text-theme-text hover:bg-theme-surface2 flex items-center gap-2"
+                      >
+                        <Upload className="w-4 h-4" /> {t('Прикрепить аудио (WAV/MP3)')}
+                      </button>
+                      <button
                         onClick={() => toggleBeatVisibility(beat.id, beat.is_public !== false)}
                         className="w-full px-3 py-2 text-left text-sm text-theme-text hover:bg-theme-surface2 flex items-center gap-2"
                       >
@@ -1025,6 +1072,19 @@ export default function ProfilePage({
           </div>
         </div>
       )}
+
+      {/* Attach audio (hidden input for old beats without a file) */}
+      <input
+        ref={attachInputRef}
+        type="file"
+        accept=".wav,.mp3,audio/wav,audio/mpeg"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) void attachAudio(f);
+          e.target.value = '';
+        }}
+      />
 
       {/* Rename modal */}
       {renamingBeat && (

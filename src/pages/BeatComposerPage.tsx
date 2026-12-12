@@ -1051,7 +1051,6 @@ export default function BeatComposerPage({ isActive = true }: { isActive?: boole
   const [pubDownloadAccess, setPubDownloadAccess] = useState<'premium' | 'paid' | 'nobody'>('premium');
 
   // Sample-pack instruments: each owned pack unlocks its own sounds
-  const [ownedPacks, setOwnedPacks] = useState<string[]>([]);
   const packInstruments = useMemo(() => {
     return new Set<SampleInstrumentId>(SAMPLE_INSTRUMENT_IDS);
   }, []);
@@ -1600,24 +1599,6 @@ const addTrack = (presetType?: TrackType) => {
   useEffect(() => {
     loadProjects();
   }, [loadProjects]);
-
-  useEffect(() => {
-    if (!profile || isGuest) return;
-    (async () => {
-      const [{ data: owned }, { data: packs }] = await Promise.all([
-        supabase.from('user_sample_packs').select('sample_pack_id').eq('user_id', profile.id),
-        supabase.from('sample_packs').select('id, name'),
-      ]);
-      if (!owned || !packs) return;
-      const nameById = new Map((packs as { id: string; name: string }[]).map((p) => [p.id, p.name]));
-      const next = new Set<SampleInstrumentId>();
-      (owned as { sample_pack_id: string }[]).forEach((row) => {
-        const sounds = PACK_SOUND_MAP[nameById.get(row.sample_pack_id) ?? ''] ?? [];
-        sounds.forEach((inst) => next.add(inst));
-      });
-      setPackInstruments(next);
-    })();
-  }, [profile, isGuest]);
 
   useEffect(() => {
     return () => stop();
@@ -2500,6 +2481,10 @@ const addTrack = (presetType?: TrackType) => {
             }
           }}
           composerData={{ tracks, bpm, bars, genre, projectName }}
+          onRenderAudio={async () => {
+            const { renderSequencerWav } = await import('@/lib/beatDownload');
+            return renderSequencerWav(tracks, bpm, bars);
+          }}
         />
       )}
     </div>
