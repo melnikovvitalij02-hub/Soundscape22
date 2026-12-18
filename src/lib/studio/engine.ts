@@ -56,6 +56,35 @@ export function makeStep(on = false): StudioStep {
   return { on, velocity: 1 };
 }
 
+// Max bars the UI allows. 1024 bars = 16384 steps per track (16 steps/bar);
+// realtime playback schedules step-by-step so it stays cheap, but grid rendering
+// and offline render scale linearly — 1024 is a hard usability/latency ceiling.
+export const MAX_BARS = 1024;
+
+// Normalize a project after any bars change: keeps every existing step intact,
+// pads new tracks/steps, trims steps beyond the new length.
+export function resizeProjectBars(project: StudioProject, nextBars: number): StudioProject {
+  const bars = Math.max(1, Math.min(MAX_BARS, Math.round(nextBars)));
+  if (bars === project.bars) return project;
+  const total = project.stepsPerBar * bars;
+  return {
+    ...project,
+    bars,
+    tracks: project.tracks.map((tr) => {
+      if (tr.steps.length === total) return tr;
+      if (tr.steps.length > total) return { ...tr, steps: tr.steps.slice(0, total) };
+      const pad = Array.from({ length: total - tr.steps.length }, () => makeStep(false));
+      return { ...tr, steps: [...tr.steps, ...pad] };
+    }),
+  };
+}
+
+// True if any track has a note beyond the given bar count (used to warn before trimming).
+export function notesExistBeyondBar(project: StudioProject, bars: number): boolean {
+  const limit = project.stepsPerBar * bars;
+  return project.tracks.some((tr) => tr.steps.some((s, i) => i >= limit && s.on));
+}
+
 export function presetById(id: string): SynthPreset {
   return SYNTH_PRESETS.find((p) => p.id === id) ?? SYNTH_PRESETS[0];
 }
@@ -138,6 +167,53 @@ export function scheduleProject(
 export async function renderProject(ctx: OfflineAudioContext, project: StudioProject): Promise<AudioBuffer> {
   scheduleProject(ctx, project, ctx.destination, 0);
   return ctx.startRendering();
+}
+
+// Project save shape: full studio project under 'studioPro', steps normalized to bars
+export function serializeProject(project: StudioProject): StudioProject {
+  return {
+    ...project,
+    tracks: project.tracks.map((tr) => ({
+      ...tr,
+      steps: tr.steps.slice(0, project.stepsPerBar * project.bars),
+    })),
+  };
+}
+
+// Restore a saved project: pads steps if the save predates a longer format
+export function deserializeProject(raw: unknown): StudioProject | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const p = raw as Partial<StudioProject>;
+  if (!p || typeof p.bpm !== 'number' || !Array.isArray(p.tracks)) return null;
+  const stepsPerBar = p.stepsPerBar || 16;
+  const bars = Math.max(1, Math.min(MAX_BARS, p.bars || 2));
+  const total = stepsPerBar * bars;
+  return {
+    name: typeof p.name === 'string' ? p.name : 'Проект',
+    bpm: p.bpm,
+    bars,
+    stepsPerBar,
+    swing: typeof p.swing === 'number' ? p.swing : 0,
+    masterVolume: typeof p.masterVolume === 'number' ? p.masterVolume : 0.9,
+    masterEffects: Array.isArray(p.masterEffects) ? p.masterEffects : [],
+    tracks: p.tracks.map((tr, i) => ({
+      id: tr?.id ?? crypto.randomUUID(),
+      name: tr?.name ?? 'Дорожка ' + (i + 1),
+      color: tr?.color ?? TRACK_COLORS[i % TRACK_COLORS.length],
+      instrument: tr?.instrument ?? { kind: 'synth', presetId: 'x1-lead' },
+      steps: (() => {
+        const src = Array.isArray(tr?.steps) ? tr.steps : [];
+        const steps: StudioStep[] = src.slice(0, total).map((s) => ({ on: Boolean(s?.on), velocity: typeof s?.velocity === 'number' ? s.velocity : 1, midi: s?.midi }));
+        while (steps.length < total) steps.push(makeStep(false));
+        return steps;
+      })(),
+      volume: typeof tr?.volume === 'number' ? tr.volume : 0.8,
+      pan: typeof tr?.pan === 'number' ? tr.pan : 0,
+      muted: Boolean(tr?.muted),
+      solo: Boolean(tr?.solo),
+      effects: Array.isArray(tr?.effects) ? tr.effects : [],
+    })),
+  };
 }
 
 export { midiToFreq };
