@@ -98,14 +98,14 @@ const KEY_MAP: Record<string, number> = {
   // Русская раскладка (ф, ы, в, а, п, р, о = z, x, c, v, b, n, m)
   'ф': 60, 'ы': 62, 'в': 64, 'а': 65, 'п': 67, 'р': 69, 'о': 71,
   'й': 72, 'ц': 74, 'у': 76, 'к': 77, 'е': 79, 'н': 81, 'г': 83,
-  'ы': 61, 'в': 63, 'п': 66, 'р': 68, 'о': 70,
+  'э': 61, 'ю': 63, 'ж': 66, 'щ': 68, 'л': 70,
   '"': 73, '№': 75, '%': 78, ':': 80, '?': 82,
 };
 
 const MELODIC_TYPES: TrackType[] = ['synth', 'pad', 'piano', 'bass', 'violin', 'guitar', 'flute', 'sax'];
 
 // Sample-pack instruments: presets for tracks backed by GM soundfont samples
-const SAMPLE_PRESETS: (Omit<Track, 'id' | 'steps' | 'muted'> & { type: SampleInstrumentId })[] = [
+const SAMPLE_PRESETS: (Omit<Track, 'id' | 'steps' | 'muted' | 'type'> & { type: SampleInstrumentId })[] = [
   { name: 'Рок-гитара', type: 'rockguitar', volume: 0.55, color: 'bg-theme-danger', reverb: 0.1, delay: 0, filter: 0, pitch: 0, distortion: 0, bitcrush: 0, compressor: 0, eqLow: 0, eqMid: 0, eqHigh: 0, pan: 0, offset: 0, length: 1.0, finePitch: 0 },
   { name: 'Труба', type: 'trumpet', volume: 0.5, color: 'bg-theme-warning', reverb: 0.15, delay: 0, filter: 0, pitch: 0, distortion: 0, bitcrush: 0, compressor: 0, eqLow: 0, eqMid: 0, eqHigh: 0, pan: 0, offset: 0, length: 1.0, finePitch: 0 },
   { name: 'Виолончель', type: 'cello', volume: 0.5, color: 'bg-theme-accent', reverb: 0.2, delay: 0, filter: 0, pitch: 0, distortion: 0, bitcrush: 0, compressor: 0, eqLow: 0, eqMid: 0, eqHigh: 0, pan: 0, offset: 0, length: 1.0, finePitch: 0 },
@@ -1257,8 +1257,8 @@ const addTrack = (presetType?: TrackType) => {
       return;
     }
     const preset = SAMPLE_PRESETS.find((p) => p.type === type);
-    if (!preset || tracks.some((t) => t.type === type)) return;
-    setTracks([...tracks, createTrack(preset, STEPS * bars)]);
+    if (!preset || tracks.some((t) => String(t.type) === type)) return;
+    setTracks([...tracks, createTrack(preset as Omit<Track, 'id' | 'steps' | 'muted'>, STEPS * bars)]);
   };
 
   const removeTrack = (id: string) => {
@@ -2345,8 +2345,8 @@ const addTrack = (presetType?: TrackType) => {
             const categories: { label: string; types: TrackType[] }[] = [
               { label: t('Барабаны'), types: ['kick', 'snare', 'hihat', 'openhat', 'clap', 'tom', 'perc', 'drums'] },
               { label: t('Бас и Синты'), types: ['bass', 'synth', 'pad', 'crash', 'rim'] },
-              { label: t('Инструменты'), types: ['piano', 'lead', 'violin', 'guitar', 'flute', 'sax'] },
-              { label: t('Голоса'), types: ['vocaltimati'] },
+              { label: t('Инструменты'), types: ['piano', 'violin', 'guitar', 'flute', 'sax'] },
+              { label: t('Голоса'), types: [] },
             ];
             const search = trackSearch.toLowerCase();
             const samplePresets = SAMPLE_PRESETS
@@ -2389,7 +2389,7 @@ const addTrack = (presetType?: TrackType) => {
                   <p className="text-[11px] text-theme-muted uppercase tracking-widest mb-2 mt-4">{t('Другие инструменты')}</p>
                   <div className="flex flex-wrap gap-2">
                     {samplePresets.map((p) => {
-                      const used = tracks.some((t) => t.type === p.type);
+                      const used = tracks.some((t) => String(t.type) === p.type);
                       return (
                         <button
                           key={p.type}

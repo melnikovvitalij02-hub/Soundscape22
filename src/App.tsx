@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from 'react';
-import { supabase } from '@/lib/supabase';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { useLocale } from '@/context/LocaleContext';
@@ -174,11 +173,6 @@ function AppContent() {
           {page === 'daily' && <DailyRewardsPage />}
           {page === 'payment-success' && <PaymentSuccessPage setPage={setPage} />}
           {page === 'shop' && <ShopPage />}
-          {page === 'reset-password' && <ResetPasswordPage setPage={setPage} onGoToSignIn={() => {
-            supabase.auth.signOut();
-            window.history.replaceState({}, '', '/');
-            setPage('home');
-          }} />}
 
       </main>
       </div>

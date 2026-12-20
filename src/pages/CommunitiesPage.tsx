@@ -77,6 +77,7 @@ function getIcon(name: string): typeof Music {
 export default function CommunitiesPage() {
   const { profile, isGuest } = useAuth();
   const [loading, setLoading] = useState(true);
+  const [communities, setCommunities] = useState<Community[]>([]);
   const [joinedIds, setJoinedIds] = useState<Set<string>>(new Set());
   const [search, setSearch] = useState('');
   const [genreFilter, setGenreFilter] = useState<string>('all');
@@ -109,7 +110,7 @@ export default function CommunitiesPage() {
       console.error('Joined fetch error:', error);
       return;
     }
-    setJoinedIds(new Set((data ?? []).map((r: CommunityMember) => r.community_id)));
+    setJoinedIds(new Set((data ?? []).map((r) => r.community_id)));
   }, [profile]);
 
   useEffect(() => {

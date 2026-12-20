@@ -10,7 +10,8 @@ type Props = {
   isOwn: boolean;
   onTogglePlay: (beat: TrendingBeat) => void;
   onToggleLike: (beatId: string) => void;
-  onBoost: (beatId: string) => void;
+  onBoost: (beatId: string | null) => void;
+  isLiked: boolean;
 };
 
 function formatRemaining(until: string | null, now: number, t: (key: string) => string): string | null {

@@ -190,9 +190,9 @@ export default function PlaylistsPage() {
           </div>
         ) : (
           <div className="space-y-2">
-            {tracks.map((t, i) => (
+            {tracks.map((track, i) => (
               <div
-                key={t.id}
+                key={track.id}
                 className="glass-surface bg-theme-surface/50 border border-theme-border rounded-xl p-3 flex items-center gap-3 hover:border-theme-primary transition-colors"
               >
                 <span className="text-theme-muted text-sm font-mono w-6 text-center shrink-0">
@@ -202,14 +202,14 @@ export default function PlaylistsPage() {
                   <Music className="w-5 h-5 text-theme-primary" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-theme-text text-sm font-medium truncate">{t.title}</p>
+                  <p className="text-theme-text text-sm font-medium truncate">{track.title}</p>
                   <p className="text-theme-muted text-xs">
-                    {t('добавил(а)')} {t.added_by || t('неизвестный')}
+                    {t('добавил(а)')} {track.added_by || t('неизвестный')}
                   </p>
                 </div>
-                {t.user_id === profile?.id && (
+                {track.user_id === profile?.id && (
                   <button
-                    onClick={() => handleDeleteTrack(t.id)}
+                    onClick={() => handleDeleteTrack(track.id)}
                     className="p-2 text-theme-muted hover:text-theme-danger transition-colors shrink-0"
                     title={t('Удалить трек')}
                   >

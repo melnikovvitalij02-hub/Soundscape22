@@ -19,14 +19,13 @@ function formatDate(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
 
-  const dayLabel = (d: Date): string => {
-    const days = [t('Вс'), t('Пн'), t('Вт'), t('Ср'), t('Чт'), t('Пт'), t('Сб')];
-    return days[d.getDay()];
-  };
+const DAY_KEYS = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'] as const;
 
 export default function StatsPage() {
   const { profile, isGuest } = useAuth();
   const { t } = useLocale();
+
+  const dayLabel = (d: Date): string => t(DAY_KEYS[d.getDay()]);
   const [stats, setStats] = useState<ListeningStat[]>([]);
   const [loading, setLoading] = useState(true);
   const [todayMinutes, setTodayMinutes] = useState(0);

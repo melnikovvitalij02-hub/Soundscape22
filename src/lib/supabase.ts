@@ -50,6 +50,7 @@ export type Profile = {
   last_seen: string;
   is_premium?: boolean;
   premium_expires_at?: string | null;
+  clan_tag?: string | null;
   yoomoney_payment_label?: string | null;
 };
 
@@ -252,6 +253,7 @@ export type AvatarShopItem = {
   image_url: string;
   price: number;
   price_gems: number;
+  price_coins?: number;
   rarity: string;
   created_at: string;
 };

@@ -38,6 +38,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     coins: 100,
     is_online: true,
     last_seen: new Date().toISOString(),
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
   };
 
   const fetchProfile = useCallback(async (userId: string) => {

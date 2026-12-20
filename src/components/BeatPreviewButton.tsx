@@ -33,6 +33,7 @@ function effectsOf(t: PreviewTrack): ExtendedEffects {
     reverb: t.reverb ?? 0, delay: t.delay ?? 0, filter: t.filter ?? 0, pitch: t.pitch ?? 0,
     distortion: t.distortion ?? 0, bitcrush: t.bitcrush ?? 0, compressor: t.compressor ?? 0,
     eqLow: t.eqLow ?? 0, eqMid: t.eqMid ?? 0, eqHigh: t.eqHigh ?? 0, pan: t.pan ?? 0,
+    offset: t.offset ?? 0, length: t.length ?? 1.0, finePitch: t.finePitch ?? 0,
   };
 }
 

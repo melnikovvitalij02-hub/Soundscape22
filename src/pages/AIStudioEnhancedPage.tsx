@@ -84,6 +84,7 @@ export default function AIStudioEnhancedPage() {
   // Cover generation state
   const [generatingCover, setGeneratingCover] = useState(false);
   const [coverUrl, setCoverUrl] = useState<string | null>(null);
+  const [coverError, setCoverError] = useState<string | null>(null);
   const [coverGradient, setCoverGradient] = useState<string>(COVER_GRADIENTS[0]);
   const [coverPattern, setCoverPattern] = useState<number>(0);
 

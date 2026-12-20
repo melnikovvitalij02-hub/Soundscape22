@@ -1,6 +1,7 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { Drum, Volume2, Copy, Pencil, SlidersHorizontal, VolumeX, Check } from 'lucide-react';
 import { useLocale } from '@/context/LocaleContext';
+import { useAuth } from '@/context/AuthContext';
 import {
   BEAT_STEPS,
   DRUM_PRESET_NAMES,
@@ -9,6 +10,8 @@ import {
   type DrumSound,
   type DrumTrack,
 } from '@/lib/drumMachine';
+
+type SequencerTrack = DrumTrack & { steps: boolean[] };
 
 type BeatSequencerProps = {
   tracks: DrumTrack[];
@@ -34,6 +37,8 @@ export default function BeatSequencer({
   playingStep,
 }: BeatSequencerProps) {
   const { t } = useLocale();
+  const { profile } = useAuth();
+  const isPremium = Boolean(profile?.is_premium);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftName, setDraftName] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
@@ -62,7 +67,7 @@ export default function BeatSequencer({
     if (index < 0) return prev;
     
     const source = prev[index];
-    const copy: Track = { 
+    const copy: SequencerTrack = { 
       ...source, 
       id: crypto.randomUUID(), 
       name: `${source.name} (Копия)`, 

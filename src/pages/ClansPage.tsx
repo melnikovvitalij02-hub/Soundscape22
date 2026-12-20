@@ -311,7 +311,7 @@ export default function ClansPage() {
                 <div className="flex-1 min-w-0">
                   <p className="text-theme-text font-medium truncate flex items-center gap-1.5">
                     {clan.name}
-                    {clan.is_private && <Lock className="w-3.5 h-3.5 text-theme-warning shrink-0" title={t('Закрытый клан — только по приглашению')} />}
+                    {clan.is_private && <span title={t('Закрытый клан — только по приглашению')} className="shrink-0 inline-flex"><Lock className="w-3.5 h-3.5 text-theme-warning" /></span>}
                   </p>
                   <p className="text-xs text-theme-muted truncate">{clan.description || t('Без описания')}</p>
                 </div>

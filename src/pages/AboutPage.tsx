@@ -353,7 +353,7 @@ export default function AboutPage({ setPage }: { setPage: (p: Page) => void }) {
                 <span style={{ fontSize: '1rem', color: 'rgba(232,232,240,0.5)' }}>{t('₽/мес')}</span>
               </div>
             </div>
-            <div style={{ spaceY: '12px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {pricingFeatures.map((f) => (
                 <div key={f} style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
                   <div style={{ width: '20px', height: '20px', borderRadius: '50%', background: 'rgba(0,229,208,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>

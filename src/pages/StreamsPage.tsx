@@ -107,6 +107,7 @@ function StreamViewerModal({
   channel: TwitchChannel;
   onClose: () => void;
 }) {
+  const { t } = useLocale();
   const parent: string = typeof window !== 'undefined' ? window.location.hostname : 'localhost';
   const twitchEmbedUrl: string = `https://player.twitch.tv/?channel=${channel.name}&parent=${parent}&autoplay=true`;
 

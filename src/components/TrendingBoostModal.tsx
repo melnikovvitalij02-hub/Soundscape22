@@ -7,6 +7,7 @@ import {
   PROMOTION_OPTIONS,
   type PromotionKind,
   type PromotionOption,
+  type TrendingBeat,
 } from '@/lib/trending';
 
 type OwnBeat = {
@@ -21,7 +22,7 @@ type Props = {
   initialBeatId?: string | null;
   onClose: () => void;
   onPurchased: () => void;
-  onUploadNew: () => void;
+  onUploadNew?: () => void;
   userBeats?: TrendingBeat[];
 };
 

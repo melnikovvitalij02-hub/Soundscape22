@@ -10,14 +10,15 @@ export type ThemeInfo = {
   group: 'base' | 'color';
   isDark: boolean;
   icon: ThemeIconName;
+  swatch: string;
 };
 
 export const THEMES: ThemeInfo[] = [
-  { id: 'night', name: 'Ночь', group: 'base', isDark: true, icon: 'moon' },
-  { id: 'light', name: 'День', group: 'base', isDark: false, icon: 'sun' },
-  { id: 'aurora', name: 'Аврора', group: 'color', isDark: true, icon: 'leaf' },
-  { id: 'mars', name: 'Марс', group: 'color', isDark: true, icon: 'fire' },
-  { id: 'nebula', name: 'Туманность', group: 'color', isDark: true, icon: 'star' },
+  { id: 'night', name: 'Ночь', group: 'base', isDark: true, icon: 'moon', swatch: '#050813' },
+  { id: 'light', name: 'День', group: 'base', isDark: false, icon: 'sun', swatch: '#F4F6FB' },
+  { id: 'aurora', name: 'Аврора', group: 'color', isDark: true, icon: 'leaf', swatch: '#10B981' },
+  { id: 'mars', name: 'Марс', group: 'color', isDark: true, icon: 'fire', swatch: '#F97316' },
+  { id: 'nebula', name: 'Туманность', group: 'color', isDark: true, icon: 'star', swatch: '#8B5CF6' },
 ];
 
 type ThemeContextType = {
