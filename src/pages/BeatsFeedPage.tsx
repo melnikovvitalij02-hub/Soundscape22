@@ -931,7 +931,7 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
   //const isOwnBeat = (beat: Beat) => profile?.id === beat.user_id;
 
   return (
-    <div className="space-y-6">
+    <div className="social-workspace beats-feed-page space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-theme-text flex items-center gap-2">

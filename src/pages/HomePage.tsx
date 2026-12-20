@@ -13,6 +13,7 @@ import {
   TrendingUp,
   Crown,
   Brain,
+  Users,
 } from 'lucide-react';
 
 const stars = [
@@ -31,9 +32,9 @@ const stars = [
 
 const quickLinks: { id: Page; label: string; icon: typeof Music2; desc: string }[] = [
   { id: 'beat', label: 'Создать бит', icon: Drum, desc: 'Секвенсор ритмов' },
-  { id: 'coach', label: 'Тренер', icon: Brain, desc: 'Анализ твоих битов' },
-  { id: 'studio', label: 'Открыть студию аккордов', icon: Mic, desc: 'Студия подбора аккордов' },
-  { id: 'trending', label: 'Горящие треки', icon: TrendingUp, desc: 'Что слушают сейчас' },
+  { id: 'feed', label: 'Слушать музыку', icon: Headphones, desc: 'Живая лента авторов' },
+  { id: 'chat', label: 'Присоединиться к сообществу', icon: Users, desc: 'Чаты и новые связи' },
+  { id: 'studio-pro', label: 'Открыть студию', icon: Mic, desc: 'Профессиональный звук' },
 ];
 
 export default function HomePage({ setPage }: { setPage: (p: Page) => void }) {
@@ -44,7 +45,7 @@ export default function HomePage({ setPage }: { setPage: (p: Page) => void }) {
 
   return (
     <div className="soundscape-home">
-      <section className="soundscape-hero" style={{ backgroundImage: 'linear-gradient(180deg, rgba(3,3,10,0.6) 0%, rgba(3,3,10,0.85) 100%), url(https://images.pexels.com/photos/38400814/pexels-photo-38400814.jpeg?auto=compress&cs=tinysrgb&h=650&w=940)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
+      <section className="soundscape-hero">
         <div className="soundscape-stars" aria-hidden="true">
           {stars.map((star, index) => (
             <span
@@ -78,14 +79,12 @@ export default function HomePage({ setPage }: { setPage: (p: Page) => void }) {
             )}
           </div>
           <h1>
-            {t('Музыка,')}
+            {t('Твоя музыка.')}
             <br />
-            {t('которая')} <em>{t('живёт')}</em>
-            <br />
-            {t('внутри тебя.')}
+            {t('Твоя')} <em>{t('сцена.')}</em>
           </h1>
           <p>
-            {t('Твоя личная вселенная звука. Создавай, находи и слушай музыку, которая превращает обычный день в путешествие.')}
+            {t('Создавай биты, находи свой звук и выходи на сцену сообщества, где музыка становится разговором.')}
           </p>
           <div className="soundscape-hero-actions">
             <button className="soundscape-primary-button" onClick={() => setPage('beat')}>
@@ -124,8 +123,6 @@ export default function HomePage({ setPage }: { setPage: (p: Page) => void }) {
       </section>
 
       <section className="soundscape-intro" style={{ position: 'relative' }}>
-        <div className="soundscape-intro-photo soundscape-intro-photo-right" style={{ position: 'absolute', right: '3vw', top: '20%', width: '360px', height: '240px', borderRadius: '20px', opacity: 0.15, backgroundImage: 'url(https://images.pexels.com/photos/27141312/pexels-photo-27141312.jpeg?auto=compress&cs=tinysrgb&h=650&w=940)', backgroundSize: 'cover', backgroundPosition: 'center', filter: 'blur(1px)' }} aria-hidden="true" />
-        <div className="soundscape-intro-photo soundscape-intro-photo-left" style={{ position: 'absolute', left: '3vw', bottom: '10%', width: '200px', height: '140px', borderRadius: '16px', opacity: 0.1, backgroundImage: 'url(https://images.pexels.com/photos/9418211/pexels-photo-9418211.jpeg?auto=compress&cs=tinysrgb&h=650&w=940)', backgroundSize: 'cover', backgroundPosition: 'center' }} aria-hidden="true" />
         <div>
           <span className="soundscape-section-label">01 / THE SOUND UNIVERSE</span>
           <h2>
@@ -188,7 +185,6 @@ export default function HomePage({ setPage }: { setPage: (p: Page) => void }) {
       </section>
 
       <section className="soundscape-bottom-cta" style={{ position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', inset: 0, opacity: 0.08, pointerEvents: 'none', backgroundImage: 'url(https://images.pexels.com/photos/14601959/pexels-photo-14601959.jpeg?auto=compress&cs=tinysrgb&h=650&w=940)', backgroundSize: 'cover', backgroundPosition: 'center' }} aria-hidden="true" />
         <Sparkles size={18} />
         <span>{t('Звук начинается с тебя')}</span>
         <button onClick={() => setPage('profile')}>{t('Настроить профиль')} <ArrowRight size={14} /></button>

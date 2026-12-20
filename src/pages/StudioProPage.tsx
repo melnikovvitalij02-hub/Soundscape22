@@ -816,7 +816,7 @@ export default function StudioProPage({ isActive = true }: { isActive?: boolean 
   const selectedTrack = project.tracks.find((tr) => tr.id === selectedTrackId) ?? null;
 
   return (
-    <div className="max-w-7xl mx-auto space-y-3 text-[13px]">
+    <div className="music-workspace studio-pro-page max-w-7xl mx-auto space-y-3 text-[13px]">
       {/* Header + transport (compact) */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
         <div>
