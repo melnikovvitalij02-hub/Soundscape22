@@ -302,8 +302,10 @@ export default function Sidebar({
       >
         <div className="h-14 flex items-center justify-between px-4 border-b border-theme-border/50 relative z-10 cosmic-sidebar-header">
           <div className="flex items-center gap-2">
-            <div className="logo-badge" role="img" aria-label="Soundscape" />
-            <span className="text-theme-text font-bold text-sm tracking-[0.12em]">SOUNDSCAPE</span>
+            <div className="relative w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-theme-primary via-theme-accent to-theme-primary flex items-center justify-center shadow-lg cosmic-logo-glow">
+              <Music className="w-5 h-5 text-white relative z-10" />
+            </div>
+            <span className="text-theme-text font-bold text-sm">Soundscape</span>
           </div>
           <button onClick={() => setMobileOpen?.(false)} className="p-2 text-theme-muted hover:text-theme-text">
             <X className="w-5 h-5" />

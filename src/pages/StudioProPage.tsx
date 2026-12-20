@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import {
   Play, Pause, Save, Upload, Plus, Trash2, Volume2, Disc3,
-  Sliders, Download, Waves, ChevronLeft, ChevronRight, PanelRightClose, PanelRightOpen, ListMusic,
+  Sliders, Headphones, Activity, Download, Piano as PianoIcon, Waves, Copy,
 } from 'lucide-react';
 import { useLocale } from '@/context/LocaleContext';
 import { useAuth } from '@/context/AuthContext';
@@ -11,25 +11,19 @@ import {
   EFFECT_DEFS, defaultChain, type EffectState, type EffectId,
 } from '@/lib/studio/effects';
 import {
-  SYNTH_PRESETS, type SynthPreset,
+  SYNTH_PRESETS, midiToFreq, type SynthPreset,
 } from '@/lib/studio/synths';
 import {
-  loadSampleManifest, loadSampleBuffer, decodeSampleFor,
+  loadSampleManifest, loadSampleBuffer, decodeSampleFor, SAMPLES_BASE,
   type SampleManifest, type SampleManifestEntry,
 } from '@/lib/studio/sampleLibrary';
 import {
-  makeDefaultProject, makeStep, presetById, TRACK_COLORS, MAX_BARS,
-  resizeProjectBars, notesExistBeyondBar, serializeProject, deserializeProject,
+  makeDefaultProject, makeStep, presetById, TRACK_COLORS,
   type StudioProject, type StudioTrack, type StudioStep, type TrackInstrument,
 } from '@/lib/studio/engine';
 import { renderProjectToWav, downloadBlob } from '@/lib/studio/exporter';
-import { fetchTrendingBeats, type TrendingBeat } from '@/lib/trending';
 
 const STEPS_PER_BAR = 16;
-const BAR_PRESETS = [4, 8, 16, 32, 64, 128, 256];
-// Beyond this the step grid becomes unusable in the browser (16k+ DOM cells per track);
-// playback/render still work, but editing switches to a compact bar-strip view.
-const GRID_EDIT_MAX_BARS = 32;
 
 // Simple rotating knob control (drag vertically to change value)
 function Knob({ value, min, max, step = 0.01, label, unit, onChange, size = 44 }: {
@@ -308,72 +302,42 @@ function VirtualKeyboard({ octave, onNote }: { octave: number; onNote: (midi: nu
   );
 }
 
-// Sequencer grid with zoom + windowed rendering (only visible bars are in the DOM)
-function SequencerGrid({ project, currentStep, selectedTrackId, zoom, onSelectTrack, onToggleStep, onSetVelocity }: {
+// Sequencer grid
+function SequencerGrid({ project, currentStep, selectedTrackId, onSelectTrack, onToggleStep, onSetVelocity }: {
   project: StudioProject;
   currentStep: number;
   selectedTrackId: string | null;
-  zoom: number;
   onSelectTrack: (id: string) => void;
   onToggleStep: (trackId: string, stepIndex: number) => void;
   onSetVelocity: (trackId: string, stepIndex: number, velocity: number) => void;
 }) {
   const { t } = useLocale();
   const totalSteps = project.stepsPerBar * project.bars;
-  const cellW = Math.max(12, Math.round(32 * zoom));
-  const scrollRef = useRef<HTMLDivElement | null>(null);
-  const [viewW, setViewW] = useState(1200);
-  const [scrollLeft, setScrollLeft] = useState(0);
-
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const onScroll = () => setScrollLeft(el.scrollLeft);
-    const onResize = () => setViewW(el.clientWidth);
-    onResize();
-    el.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onResize);
-    return () => {
-      el.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onResize);
-    };
-  }, []);
-
-  // Window of steps currently visible (with overscan), so huge projects stay light
-  const first = Math.max(0, Math.floor(scrollLeft / (cellW + 4)) - 16);
-  const last = Math.min(totalSteps, Math.ceil((scrollLeft + viewW) / (cellW + 4)) + 16);
-  const labelW = 152;
-
   return (
-    <div ref={scrollRef} className="overflow-x-auto overscroll-x-contain">
-      <div className="space-y-1 relative" style={{ width: labelW + totalSteps * (cellW + 4) }}>
-        <div className="flex gap-1 mb-1" style={{ paddingLeft: labelW }}>
-          {Array.from({ length: Math.min(totalSteps, last) }, (_, i) => i >= first).map((_, idx) => {
-            const i = first + idx;
-            return (
-              <div key={i} className={`shrink-0 rounded text-center text-[9px] leading-5 font-semibold ${
-                currentStep === i ? 'bg-theme-primary text-white' : i % 4 === 0 ? 'text-theme-text/60 bg-theme-surface2/50' : 'text-theme-muted/40'
-              }`} style={{ width: cellW, height: 20 }}>
-                {i % project.stepsPerBar === 0 ? `${i / project.stepsPerBar + 1}` : i % 4 === 0 ? '·' : ''}
-              </div>
-            );
-          })}
+    <div className="overflow-x-auto">
+      <div className="min-w-[720px] space-y-1">
+        <div className="flex gap-1 pl-[168px] mb-1">
+          {Array.from({ length: totalSteps }).map((_, i) => (
+            <div key={i} className={`w-8 h-5 rounded text-center text-[9px] leading-5 font-semibold ${
+              currentStep === i ? 'bg-theme-primary text-white' : i % 4 === 0 ? 'text-theme-text/60 bg-theme-surface2/50' : 'text-theme-muted/40'
+            }`}>
+              {i % project.stepsPerBar === 0 ? `${i / project.stepsPerBar + 1}` : i % 4 === 0 ? '·' : ''}
+            </div>
+          ))}
         </div>
         {project.tracks.map((track) => (
           <div key={track.id} className="flex items-center gap-1">
             <button
               onClick={() => onSelectTrack(track.id)}
-              className={`sticky left-0 z-10 shrink-0 flex items-center gap-2 px-2 py-1.5 rounded-lg text-left transition-colors bg-theme-surface ${
-                selectedTrackId === track.id ? 'ring-1 ring-theme-primary/60 bg-theme-primary/15' : 'hover:bg-theme-surface2'
+              className={`w-40 shrink-0 flex items-center gap-2 px-2 py-1.5 rounded-lg text-left transition-colors ${
+                selectedTrackId === track.id ? 'bg-theme-primary/15 border border-theme-primary/40' : 'bg-theme-surface2/40 border border-transparent hover:bg-theme-surface2'
               }`}
-              style={{ width: labelW - 8 }}
             >
               <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: track.color }} />
               <span className="text-xs text-theme-text truncate flex-1">{track.name}</span>
               {track.muted && <Volume2 className="w-3 h-3 text-theme-muted" />}
             </button>
-            {track.steps.slice(first, last).map((step, idx) => {
-              const si = first + idx;
+            {track.steps.map((step, si) => {
               const velocity = step.velocity ?? 1;
               const alpha = step.on ? Math.max(0.35, velocity) : 0;
               return (
@@ -384,15 +348,14 @@ function SequencerGrid({ project, currentStep, selectedTrackId, zoom, onSelectTr
                     // Shift+click sets velocity lower/higher
                     if (e.shiftKey) onSetVelocity(track.id, si, velocity > 0.6 ? 0.4 : 1);
                   }}
-                  className={`shrink-0 rounded-md border transition-all ${
+                  className={`w-8 h-8 rounded-md border transition-all ${
                     currentStep === si ? 'ring-1 ring-theme-primary/50' : ''
-                  } ${si % 4 === 0 ? 'border-theme-border' : 'border-theme-border/40'}`}
+                  } ${si % 4 === 0 ? 'border-theme-border' : 'border-theme-border/40'}${
+                    si >= project.stepsPerBar ? ' mt-0.5' : ''
+                  }`}
                   style={{
-                    width: cellW,
-                    height: Math.max(20, Math.round(32 * Math.min(1, zoom + 0.4))),
                     background: step.on ? hexAlpha(track.color, alpha) : 'rgba(255,255,255,0.03)',
                     borderColor: step.on ? track.color : undefined,
-                    marginRight: si % project.stepsPerBar === project.stepsPerBar - 1 ? 4 : 0,
                   }}
                   title={`${track.name} — шаг ${si + 1}${step.on ? ` (vel ${Math.round(velocity * 100)})` : ''}`}
                 />
@@ -431,15 +394,6 @@ export default function StudioProPage({ isActive = true }: { isActive?: boolean 
   const [showPublishModal, setShowPublishModal] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [keyboardOctave, setKeyboardOctave] = useState(4);
-  const [zoom, setZoom] = useState(1);
-  const [panelOpen, setPanelOpen] = useState(true);
-  const [barsInput, setBarsInput] = useState('');
-  const [confirmTrim, setConfirmTrim] = useState<number | null>(null);
-  const [feed, setFeed] = useState<TrendingBeat[]>([]);
-  const [feedLoading, setFeedLoading] = useState(false);
-  const [feedPlayingId, setFeedPlayingId] = useState<string | null>(null);
-  const [feedError, setFeedError] = useState<string | null>(null);
-  const feedAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const ctxRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
@@ -626,25 +580,6 @@ export default function StudioProPage({ isActive = true }: { isActive?: boolean 
     }));
   }, []);
 
-  // Bars change: keeps all notes; warns before trimming material beyond the new end
-  const applyBars = useCallback((next: number) => {
-    stop();
-    setProject((prev) => {
-      const target = Math.max(1, Math.min(MAX_BARS, Math.round(next)));
-      if (target < prev.bars && notesExistBeyondBar(prev, target)) {
-        setConfirmTrim(target);
-        return prev;
-      }
-      return resizeProjectBars(prev, target);
-    });
-  }, [stop]);
-
-  const confirmApplyBars = useCallback(() => {
-    if (confirmTrim == null) return;
-    setProject((prev) => resizeProjectBars(prev, confirmTrim));
-    setConfirmTrim(null);
-  }, [confirmTrim]);
-
   // Genre presets (hand-crafted patterns, no AI)
   const applyGenrePattern = useCallback((genre: string) => {
     setProject((prev) => {
@@ -703,11 +638,10 @@ export default function StudioProPage({ isActive = true }: { isActive?: boolean 
 
   const saveProject = useCallback(async () => {
     if (!profile) return;
-    const payload = serializeProject(project);
     if (isGuest) {
       try {
         const local = JSON.parse(localStorage.getItem('studio_pro_projects') || '[]');
-        local.unshift({ id: crypto.randomUUID(), name: payload.name, data: payload });
+        local.unshift({ id: crypto.randomUUID(), name: project.name, data: project });
         localStorage.setItem('studio_pro_projects', JSON.stringify(local.slice(0, 20)));
         setSaveStatus(t('Гостевой режим — сохранено локально'));
       } catch { setSaveStatus(t('Ошибка при сохранении')); }
@@ -717,10 +651,10 @@ export default function StudioProPage({ isActive = true }: { isActive?: boolean 
     try {
       const { error } = await supabase.from('projects').insert({
         user_id: profile.id,
-        name: payload.name,
-        data: { studioPro: payload },
+        name: project.name,
+        data: { studioPro: project },
         genre: 'Studio Pro',
-        bpm: payload.bpm,
+        bpm: project.bpm,
       });
       if (error) throw error;
       setSaveStatus(t('Проект сохранён'));
@@ -730,74 +664,6 @@ export default function StudioProPage({ isActive = true }: { isActive?: boolean 
       setTimeout(() => setSaveStatus(null), 3500);
     }
   }, [isGuest, profile, project, t]);
-
-  // Built-in feed: load trending beats so they play right inside the studio
-  const loadFeed = useCallback(async () => {
-    setFeedLoading(true);
-    try {
-      setFeed(await fetchTrendingBeats());
-      setFeedError(null);
-    } catch {
-      setFeedError(t('Не удалось загрузить ленту'));
-    } finally {
-      setFeedLoading(false);
-    }
-  }, [t]);
-
-  useEffect(() => { void loadFeed(); }, [loadFeed]);
-
-  useEffect(() => () => feedAudioRef.current?.pause(), []);
-
-  const toggleFeedPlay = useCallback((beat: TrendingBeat) => {
-    if (feedPlayingId === beat.beat_id) {
-      feedAudioRef.current?.pause();
-      feedAudioRef.current = null;
-      setFeedPlayingId(null);
-      return;
-    }
-    feedAudioRef.current?.pause();
-    feedAudioRef.current = null;
-    if (!beat.audio_url) {
-      setFeedError(t('Этот бит без аудиофайла и не может быть воспроизведён'));
-      setTimeout(() => setFeedError(null), 4000);
-      return;
-    }
-    const audio = new Audio(beat.audio_url);
-    audio.onended = () => setFeedPlayingId(null);
-    audio.onerror = () => {
-      setFeedPlayingId(null);
-      setFeedError(t('Не удалось загрузить аудио этого трека'));
-      setTimeout(() => setFeedError(null), 4000);
-    };
-    feedAudioRef.current = audio;
-    setFeedPlayingId(beat.beat_id);
-    audio.play().catch(() => {
-      setFeedPlayingId(null);
-      setFeedError(t('Не удалось воспроизвести аудио этого трека'));
-      setTimeout(() => setFeedError(null), 4000);
-    });
-  }, [feedPlayingId, t]);
-
-  const deleteLatestBeat = useCallback(async () => {
-    if (!profile || isGuest) return;
-    const { data: latest } = await supabase
-      .from('beats')
-      .select('id')
-      .eq('user_id', profile.id)
-      .order('created_at', { ascending: false })
-      .limit(1);
-    const beatId = latest?.[0]?.id;
-    if (!beatId) return;
-    if (!confirm(t('Удалить последний опубликованный бит? Лайки и комментарии будут удалены вместе с ним.'))) return;
-    const { data, error } = await supabase.rpc('delete_beat', { p_beat_id: beatId });
-    if (!error && data?.ok) {
-      setSaveStatus(t('Последний бит удалён'));
-      void loadFeed();
-    } else {
-      setSaveStatus(t('Не удалось удалить бит'));
-    }
-    setTimeout(() => setSaveStatus(null), 3000);
-  }, [profile, isGuest, t, loadFeed]);
 
   const exportWav = useCallback(async () => {
     setExporting(true);
@@ -816,52 +682,52 @@ export default function StudioProPage({ isActive = true }: { isActive?: boolean 
   const selectedTrack = project.tracks.find((tr) => tr.id === selectedTrackId) ?? null;
 
   return (
-    <div className="music-workspace studio-pro-page max-w-7xl mx-auto space-y-3 text-[13px]">
-      {/* Header + transport (compact) */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+    <div className="space-y-4">
+      {/* Header + transport */}
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold text-theme-text flex items-center gap-2">
-            <Disc3 className="w-5 h-5 text-theme-primary" />
+          <h1 className="text-2xl font-bold text-theme-text flex items-center gap-2">
+            <Disc3 className="w-6 h-6 text-theme-primary" />
             Soundscape Studio Pro
           </h1>
-          <p className="text-theme-muted text-xs mt-0.5">
+          <p className="text-theme-muted text-sm mt-1">
             {t('Профессиональная студия: сэмплы, синтезаторы, DSP-эффекты, экспорт WAV')}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           <input
             value={project.name}
             onChange={(e) => setProject((p) => ({ ...p, name: e.target.value }))}
-            className="px-2 py-1.5 bg-theme-surface2 border border-theme-border rounded-lg text-theme-text text-xs focus:outline-none focus:border-theme-primary w-32"
+            className="px-3 py-2 bg-theme-surface2 border border-theme-border rounded-lg text-theme-text text-sm focus:outline-none focus:border-theme-primary w-40"
             placeholder={t('Название проекта')}
           />
           <button
             onClick={() => { if (isPlaying) stop(); else void play(); }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors ${
+            className={`px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors ${
               isPlaying ? 'bg-theme-danger text-white' : 'bg-theme-success text-white hover:opacity-90'
             }`}
           >
-            {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+            {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
             {isPlaying ? t('Стоп') : t('Играть')}
           </button>
           <button
             onClick={() => void exportWav()}
             disabled={exporting}
-            className="px-3 py-1.5 bg-theme-accent text-white rounded-lg text-xs font-medium hover:opacity-90 transition-opacity flex items-center gap-1.5 disabled:opacity-50"
+            className="px-4 py-2 bg-theme-accent text-white rounded-lg text-sm font-medium hover:opacity-90 transition-opacity flex items-center gap-2 disabled:opacity-50"
           >
-            <Download className="w-3.5 h-3.5" /> {exporting ? t('Экспорт...') : 'WAV'}
+            <Download className="w-4 h-4" /> {exporting ? t('Экспорт...') : 'WAV'}
           </button>
           <button
             onClick={() => void saveProject()}
-            className="px-3 py-1.5 bg-theme-primary text-white rounded-lg text-xs font-medium hover:bg-theme-primary-hover transition-colors flex items-center gap-1.5"
+            className="px-4 py-2 bg-theme-primary text-white rounded-lg text-sm font-medium hover:bg-theme-primary-hover transition-colors flex items-center gap-2"
           >
-            <Save className="w-3.5 h-3.5" /> {t('Сохранить')}
+            <Save className="w-4 h-4" /> {t('Сохранить')}
           </button>
           <button
             onClick={() => setShowPublishModal(true)}
-            className="px-3 py-1.5 bg-gradient-to-r from-theme-accent to-theme-primary text-white rounded-lg text-xs font-medium hover:shadow-lg transition-all flex items-center gap-1.5"
+            className="px-4 py-2 bg-gradient-to-r from-theme-accent to-theme-primary text-white rounded-lg text-sm font-medium hover:shadow-lg transition-all flex items-center gap-2"
           >
-            <Upload className="w-3.5 h-3.5" /> {t('В ленту')}
+            <Upload className="w-4 h-4" /> {t('В ленту')}
           </button>
         </div>
       </div>
@@ -869,142 +735,78 @@ export default function StudioProPage({ isActive = true }: { isActive?: boolean 
       {saveStatus && <p className="text-xs text-theme-primary">{saveStatus}</p>}
       {libraryError && <p className="text-xs text-theme-danger">{libraryError}</p>}
 
-      {/* Spectrum (compact) */}
+      {/* Spectrum */}
       <SpectrumAnalyzer analyser={analyserRef.current} isPlaying={isPlaying} />
 
-      {/* Transport row */}
-      <div className="glass-surface bg-theme-surface/60 border border-theme-border rounded-xl p-2.5 flex flex-wrap items-center gap-3">
-        <Knob size={34} label="BPM" value={project.bpm} min={60} max={200} step={1} onChange={(v) => setProject((p) => ({ ...p, bpm: Math.round(v) }))} />
-        <Knob size={34} label="Swing" value={project.swing} min={0} max={1} step={0.05} onChange={(v) => setProject((p) => ({ ...p, swing: v }))} />
-        <Knob size={34} label="Мастер" value={project.masterVolume} min={0} max={1} step={0.05} onChange={(v) => setProject((p) => ({ ...p, masterVolume: v }))} />
-        <div className="flex items-center gap-1">
-          <span className="text-[10px] text-theme-muted">{t('Такты')}</span>
-          <button
-            onClick={() => applyBars(project.bars - 1)}
-            className="w-6 h-6 rounded-md bg-theme-surface2 border border-theme-border text-theme-text hover:border-theme-primary transition-colors"
-            title={t('Минус такт')}
-          >
-            −
-          </button>
-          <span className="w-10 text-center text-xs font-mono text-theme-text">{project.bars}</span>
-          <button
-            onClick={() => applyBars(project.bars + 1)}
-            className="w-6 h-6 rounded-md bg-theme-surface2 border border-theme-border text-theme-text hover:border-theme-primary transition-colors"
-            title={t('Плюс такт')}
-          >
-            +
-          </button>
-          <input
-            value={barsInput}
-            onChange={(e) => setBarsInput(e.target.value.replace(/\D/g, ''))}
-            onKeyDown={(e) => { if (e.key === 'Enter' && barsInput) { applyBars(Number(barsInput)); setBarsInput(''); } }}
-            placeholder="128"
-            className="w-14 px-1.5 py-1 bg-theme-surface2 border border-theme-border rounded-md text-theme-text text-[11px] focus:outline-none focus:border-theme-primary"
-          />
-          {BAR_PRESETS.map((b) => (
-            <button
-              key={b}
-              onClick={() => applyBars(b)}
-              className={`px-1.5 py-0.5 rounded text-[10px] font-medium transition-colors ${
-                project.bars === b ? 'bg-theme-primary text-white' : 'bg-theme-surface2 border border-theme-border text-theme-muted hover:text-theme-text'
-              }`}
-            >
-              {b}
-            </button>
-          ))}
-        </div>
-        <div className="flex items-center gap-1">
-          <span className="text-[10px] text-theme-muted">{t('Масштаб')}</span>
-          {[0.5, 0.75, 1, 1.5].map((z) => (
-            <button
-              key={z}
-              onClick={() => setZoom(z)}
-              className={`px-1.5 py-0.5 rounded text-[10px] font-medium transition-colors ${
-                zoom === z ? 'bg-theme-primary text-white' : 'bg-theme-surface2 border border-theme-border text-theme-muted hover:text-theme-text'
-              }`}
-            >
-              {Math.round(z * 100)}%
-            </button>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-1">
+      {/* Transport row: BPM, bars, swing */}
+      <div className="glass-surface bg-theme-surface/60 border border-theme-border rounded-2xl p-4 flex flex-wrap items-center gap-5">
+        <Knob label="BPM" value={project.bpm} min={60} max={200} step={1} onChange={(v) => setProject((p) => ({ ...p, bpm: Math.round(v) }))} />
+        <Knob label="Swing" value={project.swing} min={0} max={1} step={0.05} onChange={(v) => setProject((p) => ({ ...p, swing: v }))} />
+        <Knob label="Такты" value={project.bars} min={1} max={4} step={1} onChange={(v) => setProject((p) => ({ ...p, bars: Math.round(v) }))} />
+        <Knob label="Мастер" value={project.masterVolume} min={0} max={1} step={0.05} onChange={(v) => setProject((p) => ({ ...p, masterVolume: v }))} />
+        <div className="flex flex-wrap gap-1.5">
           {['Хип-Хоп', 'Трэп', 'Хаус', 'Техно', 'Драм-н-Бейс', 'Фонк'].map((g) => (
             <button
               key={g}
               onClick={() => applyGenrePattern(g)}
-              className="px-2 py-1 rounded-md text-[11px] font-medium bg-theme-surface2 border border-theme-border text-theme-text hover:border-theme-primary hover:text-theme-primary transition-colors"
+              className="px-3 py-1.5 rounded-lg text-xs font-medium bg-theme-surface2 border border-theme-border text-theme-text hover:border-theme-primary hover:text-theme-primary transition-colors"
             >
               {g}
             </button>
           ))}
           <button
             onClick={clearPattern}
-            className="px-2 py-1 rounded-md text-[11px] font-medium bg-theme-surface2 border border-theme-border text-theme-muted hover:text-theme-danger transition-colors"
+            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-theme-surface2 border border-theme-border text-theme-muted hover:text-theme-danger transition-colors"
           >
             {t('Очистить')}
           </button>
         </div>
         <button
           onClick={() => setShowMasterRack((v) => !v)}
-          className={`px-2 py-1 rounded-md text-[11px] font-medium flex items-center gap-1 transition-colors ${
+          className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors ${
             showMasterRack ? 'bg-theme-primary text-white' : 'bg-theme-surface2 border border-theme-border text-theme-text hover:border-theme-primary'
           }`}
         >
-          <Sliders className="w-3 h-3" /> Мастер-эффекты
+          <Sliders className="w-3.5 h-3.5" /> Мастер-эффекты
         </button>
       </div>
 
-      {confirmTrim != null && (
-        <div className="rounded-xl border border-theme-warning/40 bg-theme-warning/10 p-3 flex flex-wrap items-center gap-3">
-          <p className="text-xs text-theme-text flex-1 min-w-48">
-            {t('В тактах после границы ') + confirmTrim + t(' есть ноты — при уменьшении они будут удалены.')}
-          </p>
-          <button onClick={confirmApplyBars} className="px-3 py-1.5 rounded-lg text-xs font-medium bg-theme-danger text-white">
-            {t('Удалить и уменьшить')}
-          </button>
-          <button onClick={() => setConfirmTrim(null)} className="px-3 py-1.5 rounded-lg text-xs font-medium bg-theme-surface2 border border-theme-border text-theme-text">
-            {t('Отмена')}
-          </button>
-        </div>
-      )}
-
       {showMasterRack && (
-        <div className="glass-surface bg-theme-surface/60 border border-theme-border rounded-xl p-3">
+        <div className="glass-surface bg-theme-surface/60 border border-theme-border rounded-2xl p-4">
           <MasterRack project={project} onChange={(masterEffects) => setProject((p) => ({ ...p, masterEffects }))} />
         </div>
       )}
 
-      {/* Sequencer + collapsible side panel */}
-      <div className={`grid grid-cols-1 ${panelOpen ? 'xl:grid-cols-[1fr_300px]' : 'xl:grid-cols-[1fr]'} gap-3`}>
-        <div className="glass-surface bg-theme-surface/60 border border-theme-border rounded-xl p-3 space-y-2 min-w-0">
+      {/* Sequencer + side panel */}
+      <div className="grid grid-cols-1 xl:grid-cols-[1fr_320px] gap-4">
+        <div className="glass-surface bg-theme-surface/60 border border-theme-border rounded-2xl p-4 space-y-3">
           <SequencerGrid
             project={project}
             currentStep={currentStep}
             selectedTrackId={selectedTrackId}
-            zoom={zoom}
             onSelectTrack={setSelectedTrackId}
             onToggleStep={toggleStep}
             onSetVelocity={setVelocity}
           />
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             <button
               onClick={() => addTrack({ kind: 'synth', presetId: 'x1-bass' }, 'Synth ' + (project.tracks.length + 1))}
-              className="px-2.5 py-1 rounded-md text-[11px] bg-theme-surface2 border border-theme-border text-theme-text hover:border-theme-primary transition-colors flex items-center gap-1"
+              className="px-3 py-1.5 rounded-lg text-xs bg-theme-surface2 border border-theme-border text-theme-text hover:border-theme-primary transition-colors flex items-center gap-1.5"
             >
-              <Plus className="w-3 h-3" /> {t('Синт')}
+              <Plus className="w-3.5 h-3.5" /> Синт
             </button>
             <button
               onClick={() => setShowLibrary((v) => !v)}
-              className={`px-2.5 py-1 rounded-md text-[11px] flex items-center gap-1 transition-colors border ${
+              className={`px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 transition-colors border ${
                 showLibrary ? 'bg-theme-primary text-white border-theme-primary' : 'bg-theme-surface2 border-theme-border text-theme-text hover:border-theme-primary'
               }`}
             >
-              <Waves className="w-3 h-3" /> {t('Библиотека сэмплов')}
+              <Waves className="w-3.5 h-3.5" /> {t('Библиотека сэмплов')}
             </button>
           </div>
 
           {showLibrary && (
-            <div className="rounded-lg border border-theme-border bg-theme-surface2/30 p-2">
+            <div className="rounded-xl border border-theme-border bg-theme-surface2/30 p-3">
               <SampleLibrary
                 manifest={manifest}
                 onAssign={(entry) => {
@@ -1020,20 +822,9 @@ export default function StudioProPage({ isActive = true }: { isActive?: boolean 
           )}
         </div>
 
-        {/* Side panel: collapsible */}
-        {panelOpen ? (
-          <div className="glass-surface bg-theme-surface/60 border border-theme-border rounded-xl p-3 space-y-3 min-w-0">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold text-theme-muted uppercase tracking-wider">{t('Настройки дорожки')}</p>
-              <button
-                onClick={() => setPanelOpen(false)}
-                className="p-1 text-theme-muted hover:text-theme-text rounded-md hover:bg-theme-surface2 transition-colors"
-                title={t('Свернуть панель')}
-              >
-                <PanelRightClose className="w-4 h-4" />
-              </button>
-            </div>
-            {selectedTrack ? (
+        {/* Side panel: selected track settings */}
+        <div className="glass-surface bg-theme-surface/60 border border-theme-border rounded-2xl p-4 space-y-4">
+          {selectedTrack ? (
             <>
               <div className="flex items-center justify-between gap-2">
                 <input
@@ -1134,62 +925,9 @@ export default function StudioProPage({ isActive = true }: { isActive?: boolean 
               </div>
             </>
           ) : (
-            <p className="text-xs text-theme-muted">{t('Выберите дорожку, чтобы настроить инструмент, эффекты и панораму')}</p>
+            <p className="text-sm text-theme-muted">{t('Выберите дорожку, чтобы настроить инструмент, эффекты и панораму')}</p>
           )}
-          </div>
-        ) : (
-          <button
-            onClick={() => setPanelOpen(true)}
-            className="glass-surface bg-theme-surface/60 border border-theme-border rounded-xl p-2 self-start flex xl:flex-col items-center gap-1 text-theme-muted hover:text-theme-text transition-colors"
-            title={t('Развернуть панель')}
-          >
-            <PanelRightOpen className="w-4 h-4" />
-            <span className="text-[10px] hidden xl:block">{t('Панель')}</span>
-          </button>
-        )}
-      </div>
-
-      {/* Built-in beat feed */}
-      <div className="glass-surface bg-theme-surface/60 border border-theme-border rounded-xl p-3">
-        <div className="flex items-center justify-between gap-2 mb-2">
-          <h2 className="text-xs font-semibold text-theme-muted uppercase tracking-wider flex items-center gap-1.5">
-            <ListMusic className="w-3.5 h-3.5 text-theme-primary" /> {t('Лента битов')}
-          </h2>
-          <button
-            onClick={() => void deleteLatestBeat()}
-            disabled={!profile || isGuest}
-            className="px-2 py-1 rounded-md text-[10px] font-medium bg-theme-surface2 border border-theme-border text-theme-danger hover:border-theme-danger transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-            title={t('Удалить свой последний опубликованный бит')}
-          >
-            {t('Удалить последний бит')}
-          </button>
         </div>
-        {feedError && <p className="text-xs text-theme-danger mb-2" role="alert">{feedError}</p>}
-        {feedLoading ? (
-          <p className="text-xs text-theme-muted py-4 text-center">{t('Загрузка ленты...')}</p>
-        ) : feed.length === 0 ? (
-          <p className="text-xs text-theme-muted py-4 text-center">{t('Лента пуста')}</p>
-        ) : (
-          <div className="space-y-1.5 max-h-72 overflow-y-auto">
-            {feed.slice(0, 30).map((b) => (
-              <div key={b.beat_id} className="flex items-center gap-2 p-2 rounded-lg bg-theme-surface2/60 border border-theme-border/50">
-                <button
-                  onClick={() => toggleFeedPlay(b)}
-                  className={`p-1.5 rounded-md shrink-0 transition-colors ${
-                    feedPlayingId === b.beat_id ? 'bg-theme-danger text-white' : 'text-theme-primary hover:bg-theme-primary/10'
-                  }`}
-                  title={t('Прослушать')}
-                >
-                  {feedPlayingId === b.beat_id ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                </button>
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs text-theme-text truncate">{b.title}</p>
-                  <p className="text-[10px] text-theme-muted">{b.bpm} BPM</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
       </div>
 
       {showPublishModal && (

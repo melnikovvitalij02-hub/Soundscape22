@@ -142,7 +142,7 @@ function AppContent() {
 
   return (
     <div className="app-wrapper bg-theme-bg">
-      <Header setPage={setPage} onToggleSidebar={() => setMobileSidebarOpen(true)} className={`app-header ${headerVisible ? '' : 'app-header-hidden'}`} />
+      <Header page={page} setPage={setPage} onToggleSidebar={() => setMobileSidebarOpen(true)} className={`app-header ${headerVisible ? '' : 'app-header-hidden'}`} />
       <ActivityTracker />
       <div className="cosmic-page-particles" aria-hidden="true">
         {Array.from({ length: 12 }).map((_, i) => (

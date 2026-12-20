@@ -13,8 +13,8 @@ export type ThemeInfo = {
 };
 
 export const THEMES: ThemeInfo[] = [
-  { id: 'night', name: 'Night Studio', group: 'base', isDark: true, icon: 'moon' },
-  { id: 'light', name: 'Day Studio', group: 'base', isDark: false, icon: 'sun' },
+  { id: 'night', name: 'Ночь', group: 'base', isDark: true, icon: 'moon' },
+  { id: 'light', name: 'День', group: 'base', isDark: false, icon: 'sun' },
   { id: 'aurora', name: 'Аврора', group: 'color', isDark: true, icon: 'leaf' },
   { id: 'mars', name: 'Марс', group: 'color', isDark: true, icon: 'fire' },
   { id: 'nebula', name: 'Туманность', group: 'color', isDark: true, icon: 'star' },

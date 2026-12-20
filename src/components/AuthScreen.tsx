@@ -77,7 +77,7 @@ export default function AuthScreen() {
   const inputClass = "w-full px-4 py-4 bg-theme-surface2 border border-theme-border rounded-[16px] text-theme-text text-[15px] placeholder:text-theme-muted focus:outline-none focus:border-theme-primary focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.15)] transition-all";
 
   return (
-    <div className="auth-screen min-h-screen font-sans flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-[#0B132B] font-sans flex items-center justify-center p-4 relative overflow-hidden">
       {showRules && <LegalRulesModal onClose={() => setShowRules(false)} />}
       {/* Ambient background */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">

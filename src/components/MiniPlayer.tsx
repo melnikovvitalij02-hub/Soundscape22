@@ -29,7 +29,7 @@ export default function MiniPlayer() {
   const pct = duration > 0 ? (progress / duration) * 100 : 0;
 
   return (
-    <div className="soundscape-mini-player fixed bottom-0 left-0 right-0 z-40">
+    <div className="fixed bottom-0 left-0 right-0 z-40 lg:left-64">
       <div className="glass-surface bg-theme-surface/95 backdrop-blur-xl border-t border-theme-border">
         {/* Progress bar with drag seek */}
         <div

@@ -1655,7 +1655,7 @@ const addTrack = (presetType?: TrackType) => {
   ];
 
   return (
-    <div className="music-workspace beat-maker-page space-y-6">
+    <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-theme-text flex items-center gap-2">

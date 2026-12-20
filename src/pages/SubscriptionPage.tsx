@@ -177,7 +177,7 @@ export default function SubscriptionPage() {
   };
 
   return (
-    <div className="commerce-workspace subscription-page space-y-6">
+    <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-theme-text flex items-center gap-2">
           <Crown className="w-6 h-6 text-theme-warning" />
