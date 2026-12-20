@@ -14,12 +14,6 @@ import {
   Globe,
   ChevronDown,
   LogOut,
-  BarChart3,
-  Gamepad2,
-  Radio,
-  Sliders,
-  UserRound,
-  MessageCircle,
   Crown,
   Check,
   Gem,
@@ -33,16 +27,6 @@ const THEME_ICONS: Record<ThemeIconName, typeof Moon> = {
   fire: Flame,
   star: Star,
 };
-
-const PRIMARY_NAV: { id: Page; label: string; icon: typeof Music }[] = [
-  { id: 'home', label: 'Лента', icon: Music },
-  { id: 'beat', label: 'Студия', icon: Sliders },
-  { id: 'studio-pro', label: 'Микшер', icon: Radio },
-  { id: 'games', label: 'Игры', icon: Gamepad2 },
-  { id: 'charts', label: 'Чарты', icon: BarChart3 },
-  { id: 'chat', label: 'Чаты', icon: MessageCircle },
-  { id: 'profile', label: 'Профиль', icon: UserRound },
-];
 
 export default function Header({
   setPage,
@@ -83,7 +67,7 @@ export default function Header({
   };
 
   return (
-    <header className={`app-header ${className}`}>
+    <header className={`app-header resonance-header ${className}`}>
       <div className="header-left">
         <button
           className="lg:hidden p-2 text-theme-muted hover:text-theme-text transition-colors"
@@ -92,18 +76,9 @@ export default function Header({
         >
           <Music className="w-5 h-5" />
         </button>
-        <button className="logo resonance-brand" onClick={() => setPage('home')} aria-label="Резонанс — главная">
+        <button className="logo" onClick={() => setPage('home')} aria-label="Soundscape — главная">
           <span className="logo-badge" role="img" aria-label="Soundscape" />
-          <span className="resonance-brand-copy">
-            <strong>РЕЗОНАНС</strong>
-            <small>МУЗЫКАЛЬНАЯ СЕТЬ</small>
-          </span>
         </button>
-        <div className="resonance-mode-switch" aria-label="Режим интерфейса">
-          <span>Класс</span>
-          <span className="is-active">Стд</span>
-          <span>Pro</span>
-        </div>
 
         {/* Theme dropdown */}
         <div ref={themeRef} className={`dropdown ${themeOpen ? 'open' : ''}`}>
@@ -135,23 +110,6 @@ export default function Header({
           )}
         </div>
       </div>
-
-      <nav className="resonance-top-nav" aria-label="Основная навигация">
-        {PRIMARY_NAV.map((item) => {
-          const Icon = item.icon;
-          return (
-            <button
-              key={item.id}
-              className={`resonance-top-nav-item ${page === item.id ? 'is-active' : ''}`}
-              onClick={() => setPage(item.id)}
-              title={t(item.label as Parameters<typeof t>[0])}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              <span>{t(item.label as Parameters<typeof t>[0])}</span>
-            </button>
-          );
-        })}
-      </nav>
 
       <div className="header-right">
         {/* Language dropdown */}
