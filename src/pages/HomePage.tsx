@@ -54,6 +54,12 @@ export default function HomePage({ setPage }: { setPage: (p: Page) => void }) {
         <div className="initial-home-orbit initial-home-orbit-one" aria-hidden="true" />
         <div className="initial-home-orbit initial-home-orbit-two" aria-hidden="true" />
         <div className="initial-home-orbit initial-home-orbit-three" aria-hidden="true" />
+        <div className="initial-home-vinyl" aria-hidden="true">
+          <div className="initial-home-vinyl-label" />
+        </div>
+        <div className="initial-home-eq" aria-hidden="true">
+          <span /><span /><span /><span /><span />
+        </div>
 
         <div className="initial-home-hero-content">
           <div className="initial-home-kicker">
