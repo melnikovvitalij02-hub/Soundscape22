@@ -234,7 +234,7 @@ function AppContent() {
           </div>
         </div>
       )}
-      <MiniPlayer />
+      {page !== 'home' && <MiniPlayer />}
     </div>
   );
 }

@@ -92,8 +92,17 @@ export default function Header({
         >
           <Music className="w-5 h-5" />
         </button>
-        <div className="logo">
+        <button className="logo resonance-brand" onClick={() => setPage('home')} aria-label="Резонанс — главная">
           <span className="logo-badge" role="img" aria-label="Soundscape" />
+          <span className="resonance-brand-copy">
+            <strong>РЕЗОНАНС</strong>
+            <small>МУЗЫКАЛЬНАЯ СЕТЬ</small>
+          </span>
+        </button>
+        <div className="resonance-mode-switch" aria-label="Режим интерфейса">
+          <span>Класс</span>
+          <span className="is-active">Стд</span>
+          <span>Pro</span>
         </div>
 
         {/* Theme dropdown */}
