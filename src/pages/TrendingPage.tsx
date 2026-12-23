@@ -291,7 +291,7 @@ export default function TrendingPage() {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
       <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
         <div className="flex items-start gap-4">
-          <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-400 to-red-500 flex items-center justify-center shadow-lg flex-shrink-0">
+          <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-fuchsia-500 flex items-center justify-center shadow-lg flex-shrink-0">
             <Flame className="flame w-6 h-6 text-white" aria-hidden="true" />
           </span>
           <div>

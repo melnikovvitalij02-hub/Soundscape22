@@ -1444,7 +1444,7 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
           <textarea value={supportMsg[supportOpenFor] || ''} onChange={(e) => setSupportMsg((prev) => ({ ...prev, [supportOpenFor!]: e.target.value }))} placeholder={t('Сообщение автору (необязательно)')} rows={2} className="w-full px-3 py-2 bg-theme-surface2 border border-theme-border rounded-lg text-theme-text text-sm focus:outline-none focus:border-theme-primary resize-none" />
         </div>
 
-        <button onClick={() => support(beat)} disabled={supportAmount < 10} className="w-full py-2.5 bg-gradient-to-r from-theme-warning to-amber-500 text-white rounded-xl text-sm font-semibold disabled:opacity-50 flex items-center justify-center gap-2">
+        <button onClick={() => support(beat)} disabled={supportAmount < 10} className="w-full py-2.5 bg-gradient-to-r from-theme-primary to-fuchsia-500 text-white rounded-xl text-sm font-semibold disabled:opacity-50 flex items-center justify-center gap-2">
           <Gem className="w-4 h-4" /> {t('Отправить')} {supportAmount} {supportCurrency === 'gem' ? 'Gem' : t('монет')}
         </button>
       </div>

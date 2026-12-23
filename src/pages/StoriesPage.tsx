@@ -683,10 +683,10 @@ function StoryViewer({
   }, [onNext, onPrev]);
 
   const gradients = [
-    'from-purple-600 via-pink-600 to-orange-500',
+    'from-purple-600 via-pink-600 to-fuchsia-500',
     'from-blue-600 via-purple-600 to-pink-500',
     'from-emerald-500 via-teal-500 to-cyan-500',
-    'from-rose-500 via-red-500 to-orange-500',
+    'from-rose-500 via-red-500 to-purple-500',
     'from-indigo-500 via-blue-500 to-cyan-400',
   ];
   const gradient = gradients[(groupIndex + storyIndex) % gradients.length];

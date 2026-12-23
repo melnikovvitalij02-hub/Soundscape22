@@ -49,7 +49,7 @@ export default function PremiumButton({ className = '' }: { className?: string }
       <button
         onClick={handlePay}
         disabled={loading || isGuest}
-        className={`relative overflow-hidden rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-pink-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-amber-500/30 transition-all hover:scale-[1.03] hover:shadow-amber-500/50 active:scale-95 disabled:opacity-50 ${className}`}
+        className={`relative overflow-hidden rounded-xl bg-gradient-to-r from-violet-500 via-purple-500 to-fuchsia-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-purple-500/30 transition-all hover:scale-[1.03] hover:shadow-purple-500/50 active:scale-95 disabled:opacity-50 ${className}`}
       >
         <span className="flex items-center gap-2">
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Crown className="w-4 h-4" />}

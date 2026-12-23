@@ -57,7 +57,7 @@ const features = [
     title: 'Прямые эфиры',
     description:
       'Стримь свою музыку в реальном времени. Общайся с слушателями в чате и получай сердечки.',
-    color: 'from-red-500 to-orange-500',
+    color: 'from-purple-500 to-fuchsia-500',
   },
   {
     icon: Users,
@@ -71,7 +71,7 @@ const features = [
     title: 'Чарты и поиск',
     description:
       'Слушай топ-чарты и находи новую музыку. Тысячи треков доступны прямо в браузере.',
-    color: 'from-amber-500 to-yellow-500',
+    color: 'from-violet-500 to-purple-500',
   },
   {
     icon: Sparkles,

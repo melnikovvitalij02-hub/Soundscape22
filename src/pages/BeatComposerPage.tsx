@@ -2306,7 +2306,7 @@ const addTrack = (presetType?: TrackType) => {
             >
               <X className="w-5 h-5" />
             </button>
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 mb-4 shadow-lg shadow-amber-500/30">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 mb-4 shadow-lg shadow-purple-500/30">
               <Crown className="w-8 h-8 text-white" />
             </div>
             <h3 className="text-lg font-bold text-theme-text mb-2">{t('Это Premium-функция')}</h3>
@@ -2320,7 +2320,7 @@ const addTrack = (presetType?: TrackType) => {
                 window.location.hash = 'subscription';
                 setShowPremiumPrompt(false);
               }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-amber-400 via-orange-500 to-pink-500 text-white rounded-xl font-bold text-sm shadow-lg shadow-amber-500/30 hover:scale-[1.03] transition-all"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-violet-500 via-purple-500 to-fuchsia-500 text-white rounded-xl font-bold text-sm shadow-lg shadow-purple-500/30 hover:scale-[1.03] transition-all"
             >
               <Crown className="w-4 h-4" />
               {t('Купить Premium за 259₽/мес')}

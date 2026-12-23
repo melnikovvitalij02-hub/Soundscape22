@@ -19,12 +19,12 @@ const RARITY_STYLES: Record<string, { border: string; glow: string; badge: strin
   common: { border: 'border-theme-border', glow: '', badge: 'bg-theme-surface2 text-theme-muted', label: 'Обычный' },
   rare: { border: 'border-blue-500/50', glow: 'shadow-[0_0_15px_rgba(59,130,246,0.2)]', badge: 'bg-blue-500/20 text-blue-400', label: 'Редкий' },
   epic: { border: 'border-purple-500/50', glow: 'shadow-[0_0_15px_rgba(168,85,247,0.25)]', badge: 'bg-purple-500/20 text-purple-400', label: 'Эпический' },
-  legendary: { border: 'border-amber-500/50', glow: 'shadow-[0_0_20px_rgba(245,158,11,0.3)]', badge: 'bg-amber-500/20 text-amber-400', label: 'Легендарный' },
+  legendary: { border: 'border-fuchsia-500/50', glow: 'shadow-[0_0_20px_rgba(217,70,239,0.3)]', badge: 'bg-fuchsia-500/20 text-fuchsia-400', label: 'Легендарный' },
 };
 
 const AVATAR_GRADIENTS = [
-  'from-red-500 to-orange-500', 'from-blue-500 to-cyan-500', 'from-purple-500 to-pink-500',
-  'from-green-500 to-emerald-500', 'from-amber-500 to-yellow-500', 'from-indigo-500 to-purple-500',
+  'from-red-500 to-purple-500', 'from-blue-500 to-cyan-500', 'from-purple-500 to-pink-500',
+  'from-green-500 to-emerald-500', 'from-violet-500 to-purple-500', 'from-indigo-500 to-purple-500',
   'from-rose-500 to-pink-500', 'from-teal-500 to-cyan-500',
 ];
 
@@ -244,7 +244,7 @@ export default function ShopPage() {
     }
     return (
       <div className="grid grid-cols-2 gap-2">
-        <button onClick={() => onBuy('gem')} disabled={buying === id + 'gem'} className="buy-btn py-2.5 rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-1.5 bg-amber-500/15 text-amber-400 border border-amber-500/40 hover:bg-amber-500/25 disabled:opacity-50">
+        <button onClick={() => onBuy('gem')} disabled={buying === id + 'gem'} className="buy-btn py-2.5 rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-1.5 bg-purple-500/15 text-purple-300 border border-purple-500/40 hover:bg-purple-500/25 disabled:opacity-50">
           {buying === id + 'gem' ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Gem className="w-4 h-4" /> {gems}</>}
         </button>
         <button onClick={() => onBuy('coin')} disabled={buying === id + 'coin'} className="buy-btn py-2.5 rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-1.5 bg-theme-primary/15 text-theme-primary border border-theme-primary/40 hover:bg-theme-primary/25 disabled:opacity-50">

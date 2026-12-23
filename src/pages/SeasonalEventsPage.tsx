@@ -6,11 +6,11 @@ import { Calendar, Gift, Sparkles, Clock, PartyPopper, Star } from 'lucide-react
 
 const THEME_GRADIENTS: Record<string, string> = {
   newyear: 'from-blue-400 via-white to-blue-300',
-  halloween: 'from-orange-500 via-purple-500 to-orange-600',
+  halloween: 'from-purple-600 via-violet-500 to-purple-800',
   birthday: 'from-pink-400 via-yellow-300 to-pink-500',
-  maslenitsa: 'from-yellow-400 via-amber-400 to-orange-400',
+  maslenitsa: 'from-violet-400 via-purple-400 to-fuchsia-400',
   spring: 'from-emerald-300 via-green-300 to-teal-300',
-  victory: 'from-red-500 via-orange-400 to-red-600',
+  victory: 'from-purple-500 via-violet-400 to-purple-600',
   default: 'from-theme-primary via-theme-accent to-theme-primary',
 };
 

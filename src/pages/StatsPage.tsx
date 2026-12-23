@@ -10,7 +10,7 @@ const GENRE_COLORS: Record<string, string> = {
   House: '#06b6d4',
   Техно: '#8b5cf6',
   'Lo-Fi': '#10b981',
-  Rock: '#f97316',
+  Rock: '#a855f7',
   Pop: '#ec4899',
   Other: '#64748b',
 };

@@ -160,9 +160,9 @@ export default function PaymentSuccessPage({ setPage }: { setPage: (p: Page) => 
   return (
     <div className="min-h-[70vh] flex items-center justify-center px-4">
       <div className="max-w-md w-full rounded-2xl border border-theme-border bg-theme-surface/50 glass-surface p-8 text-center space-y-5 relative overflow-hidden">
-        <div className="absolute -top-20 -right-20 w-60 h-60 rounded-full blur-3xl opacity-30 bg-gradient-to-br from-amber-400 to-orange-500" />
+        <div className="absolute -top-20 -right-20 w-60 h-60 rounded-full blur-3xl opacity-30 bg-gradient-to-br from-violet-500 to-purple-600" />
 
-        <div className="relative mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-pink-500 flex items-center justify-center shadow-2xl shadow-amber-500/30">
+        <div className="relative mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 flex items-center justify-center shadow-2xl shadow-purple-500/30">
           {isCoins ? <Coins className="w-10 h-10 text-white" /> : <Crown className="w-10 h-10 text-white" />}
         </div>
 
@@ -225,7 +225,7 @@ export default function PaymentSuccessPage({ setPage }: { setPage: (p: Page) => 
             </div>
             <button
               onClick={() => setPage('home')}
-              className="w-full rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-pink-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-amber-500/30 hover:scale-[1.02] transition-transform flex items-center justify-center gap-2 relative"
+              className="w-full rounded-xl bg-gradient-to-r from-violet-500 via-purple-500 to-fuchsia-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-purple-500/30 hover:scale-[1.02] transition-transform flex items-center justify-center gap-2 relative"
             >
               {isCoins ? <Music className="w-4 h-4" /> : <Crown className="w-4 h-4" />} 
               {t('На главную')} <ArrowRight className="w-4 h-4" />

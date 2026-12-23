@@ -56,13 +56,13 @@ const SAD_PATTERNS: Record<string, boolean[][]> = {
 };
 
 const SAD_TRACK_NAMES = ['Кик', 'Снейр', 'Хай-Хэт', 'Пиано'];
-const SAD_TRACK_COLORS = ['bg-red-500', 'bg-orange-500', 'bg-amber-500', 'bg-indigo-500'];
+const SAD_TRACK_COLORS = ['bg-purple-500', 'bg-violet-500', 'bg-fuchsia-500', 'bg-indigo-500'];
 
 const COVER_GRADIENTS = [
-  'from-purple-600 via-pink-500 to-orange-400',
+  'from-purple-600 via-violet-500 to-fuchsia-400',
   'from-blue-600 via-cyan-400 to-green-400',
   'from-indigo-600 via-purple-500 to-pink-400',
-  'from-red-600 via-orange-500 to-yellow-400',
+  'from-fuchsia-600 via-purple-500 to-violet-400',
   'from-green-600 via-teal-500 to-cyan-400',
   'from-violet-600 via-fuchsia-500 to-rose-400',
 ];

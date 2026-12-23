@@ -5,6 +5,7 @@ import { useLocale } from '@/context/LocaleContext';
 import AuthScreen from '@/components/AuthScreen';
 import Sidebar, { type Page } from '@/components/Sidebar';
 import Header from '@/components/Header';
+import HolidayLayer from '@/components/HolidayLayer';
 import HomePage from '@/pages/HomePage';
 import BeatComposerPage from '@/pages/BeatComposerPage';
 import StudioProPage from '@/pages/StudioProPage';
@@ -142,6 +143,7 @@ function AppContent() {
   return (
     <div className="app-wrapper bg-theme-bg">
       <Header page={page} setPage={setPage} onToggleSidebar={() => setMobileSidebarOpen(true)} className={`app-header ${headerVisible ? '' : 'app-header-hidden'}`} />
+      <HolidayLayer />
       <ActivityTracker />
       <div className="cosmic-page-particles" aria-hidden="true">
         {Array.from({ length: 12 }).map((_, i) => (

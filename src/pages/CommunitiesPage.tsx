@@ -58,12 +58,12 @@ const ICON_MAP: Record<string, typeof Music> = {
 };
 
 const GENRE_GRADIENTS: Record<string, string> = {
-  'Lo-Fi': 'from-amber-500/30 to-orange-600/20',
+  'Lo-Fi': 'from-violet-500/30 to-purple-600/20',
   'Трэп': 'from-red-500/30 to-purple-600/20',
-  'Рок': 'from-red-600/30 to-orange-700/20',
+  'Рок': 'from-red-600/30 to-purple-700/20',
   House: 'from-blue-500/30 to-cyan-600/20',
   Техно: 'from-slate-500/30 to-gray-700/20',
-  'Хип-Хоп': 'from-yellow-500/30 to-amber-700/20',
+  'Хип-Хоп': 'from-purple-500/30 to-violet-700/20',
 };
 
 function getGradient(genre: string): string {

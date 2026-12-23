@@ -101,8 +101,8 @@ const STYLE_LABELS: Record<CoachStyle, string> = {
 
 const COACH_PRESETS: { type: TrackType; name: string; color: string; volume: number }[] = [
   { type: 'kick', name: 'Кик', color: 'bg-red-500', volume: 0.8 },
-  { type: 'snare', name: 'Снейр', color: 'bg-orange-500', volume: 0.7 },
-  { type: 'hihat', name: 'Хай-Хэт', color: 'bg-amber-500', volume: 0.5 },
+  { type: 'snare', name: 'Снейр', color: 'bg-purple-500', volume: 0.7 },
+  { type: 'hihat', name: 'Хай-Хэт', color: 'bg-violet-500', volume: 0.5 },
   { type: 'openhat', name: 'Отк. хэт', color: 'bg-yellow-500', volume: 0.5 },
   { type: 'clap', name: 'Хлопок', color: 'bg-lime-500', volume: 0.6 },
   { type: 'tom', name: 'Том', color: 'bg-green-500', volume: 0.7 },

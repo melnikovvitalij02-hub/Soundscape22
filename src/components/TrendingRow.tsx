@@ -83,12 +83,12 @@ export default function TrendingRow({ beat, index, now, playing, isOwn, isLiked,
             )}
             {top3Left && (
               <span className="inline-flex items-center gap-1 rounded-full border border-theme-border bg-theme-surface2 px-2 py-0.5 text-xs text-theme-text">
-                <Clock className="w-3 h-3 text-orange-500" /> {t('Топ-3')} · {top3Left}
+                <Clock className="w-3 h-3 text-purple-400" /> {t('Топ-3')} · {top3Left}
               </span>
             )}
             {boostLeft && (
               <span className="inline-flex items-center gap-1 rounded-full border border-theme-border bg-theme-surface2 px-2 py-0.5 text-xs text-theme-text">
-                <Zap className="w-3 h-3 text-orange-500" /> {t('Буст')} · {boostLeft}
+                <Zap className="w-3 h-3 text-purple-400" /> {t('Буст')} · {boostLeft}
               </span>
             )}
           </div>

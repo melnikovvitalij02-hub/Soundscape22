@@ -52,8 +52,8 @@ type BeatPattern = BeatTrack[];
 
 const TRACK_COLORS: Record<BeatType, string> = {
   kick: 'bg-red-500',
-  snare: 'bg-orange-500',
-  hihat: 'bg-amber-500',
+  snare: 'bg-purple-500',
+  hihat: 'bg-violet-500',
   bass: 'bg-emerald-500',
 };
 

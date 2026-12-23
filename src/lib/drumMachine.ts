@@ -3,7 +3,7 @@ export type DrumSound = 'kick' | 'snare' | 'hihat' | 'openhat' | 'clap' | 'tom' 
 export const BEAT_STEPS = 16;
 
 export const DRUM_SOUNDS: { id: DrumSound; label: string; color: string }[] = [
-  { id: 'kick', label: 'Бочка', color: '#f97316' },
+  { id: 'kick', label: 'Бочка', color: '#a855f7' },
   { id: 'snare', label: 'Снэйр', color: '#06b6d4' },
   { id: 'hihat', label: 'Хай-хэт', color: '#10b981' },
   { id: 'openhat', label: 'Открытый хэт', color: '#84cc16' },
