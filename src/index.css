@@ -3685,3 +3685,108 @@ html.holiday .initial-home-hero::before {
   html.holiday .logo-badge { animation: none; }
   .holiday-snow { display: none; }
 }
+
+/* ============================================
+   HOLIDAY EXTRAS — banner, baubles, glows
+   ============================================ */
+
+.holiday-banner {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 57;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 20px;
+  border-radius: 16px;
+  background: color-mix(in srgb, #1a0f33 78%, transparent);
+  border: 1px solid rgba(216, 180, 254, 0.35);
+  box-shadow: 0 8px 30px rgba(168, 85, 247, 0.35), 0 0 18px rgba(251, 191, 36, 0.2);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  pointer-events: none;
+  max-width: calc(100vw - 24px);
+  text-align: center;
+}
+.holiday-banner-text {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: linear-gradient(95deg, #e9d5ff, #fbbf24, #e9d5ff);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: holiday-banner-shine 3.5s ease-in-out infinite;
+}
+@keyframes holiday-banner-shine {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.holiday-banner-count {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: rgba(216, 180, 254, 0.85);
+}
+.holiday-banner-count::after {
+  content: '';
+  display: none;
+}
+
+.holiday-bauble {
+  position: fixed;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.85), var(--bauble, var(--xmas-gold)) 55%);
+  box-shadow: 0 0 12px var(--bauble, var(--xmas-gold)), 0 4px 14px rgba(0, 0, 0, 0.4);
+  animation: holiday-bauble-sway 4s ease-in-out infinite;
+  z-index: 55;
+  pointer-events: none;
+}
+.holiday-bauble::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 2px;
+  background: rgba(251, 191, 36, 0.9);
+}
+@keyframes holiday-bauble-sway {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-6px) rotate(4deg); }
+}
+
+/* Neon page glow accents while holiday is active */
+html.holiday .main-content::before {
+  content: '';
+  position: fixed;
+  inset: auto 0 0;
+  height: 42vh;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(ellipse 60% 100% at 50% 100%, rgba(168, 85, 247, 0.12), transparent 70%);
+}
+html.holiday .initial-home-primary,
+html.holiday .resonance-cta {
+  box-shadow: 0 12px 28px rgba(168, 85, 247, 0.4), 0 0 18px rgba(251, 191, 36, 0.28);
+}
+
+@media (max-width: 640px) {
+  .holiday-banner { padding: 6px 14px; bottom: 10px; }
+  .holiday-banner-text { font-size: 12px; }
+  .holiday-banner-count { font-size: 8px; }
+  .holiday-bauble { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holiday-banner-text,
+  .holiday-bauble { animation: none; }
+}

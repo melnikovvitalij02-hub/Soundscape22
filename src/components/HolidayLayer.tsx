@@ -8,6 +8,11 @@ function isHolidayActive(): boolean {
 
 const SNOWFLAKE_COUNT = window.innerWidth < 640 ? 24 : 48;
 
+function daysLeft(): number {
+  const ms = new Date(HOLIDAY_END).getTime() - Date.now();
+  return Math.max(0, Math.ceil(ms / 86400000));
+}
+
 export default function HolidayLayer() {
   const [active] = useState(isHolidayActive);
 
@@ -37,6 +42,17 @@ export default function HolidayLayer() {
     []
   );
 
+  const baubles = useMemo(
+    () =>
+      [
+        { left: '4%', top: '30%', hue: 'var(--xmas-red)', delay: '0s' },
+        { left: '93%', top: '24%', hue: 'var(--xmas-gold)', delay: '.6s' },
+        { left: '8%', top: '72%', hue: 'var(--xmas-green)', delay: '1.2s' },
+        { left: '96%', top: '64%', hue: 'var(--xmas-red)', delay: '.9s' },
+      ] as const,
+    []
+  );
+
   if (!active) return null;
 
   return (
@@ -61,6 +77,18 @@ export default function HolidayLayer() {
             }}
           />
         ))}
+      </div>
+      {baubles.map((b, i) => (
+        <span
+          key={i}
+          className="holiday-bauble"
+          style={{ left: b.left, top: b.top, ['--bauble' as string]: b.hue, animationDelay: b.delay }}
+          aria-hidden="true"
+        />
+      ))}
+      <div className="holiday-banner" role="status">
+        <span className="holiday-banner-text">С Новым 2027 Годом!</span>
+        <span className="holiday-banner-count">Праздничное оформление — до 10 января ({daysLeft()})</span>
       </div>
     </>
   );
