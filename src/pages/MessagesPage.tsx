@@ -426,13 +426,6 @@ export default function MessagesPage({ initialUserId }: { initialUserId?: string
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
-          {selectedUser.avatar_url ? (
-            <img src={selectedUser.avatar_url} alt="" className="w-10 h-10 rounded-full object-cover shrink-0" />
-          ) : (
-            <div className="w-10 h-10 rounded-full shrink-0 bg-gradient-to-br from-theme-primary to-theme-accent flex items-center justify-center text-white text-sm font-bold">
-              {selectedUser.username[0]?.toUpperCase()}
-            </div>
-          )}
           <div className="flex-1 min-w-0">
             <p className="text-theme-text font-medium text-sm truncate">{selectedUser.username}</p>
             <div className="flex items-center gap-1.5">
@@ -620,13 +613,6 @@ export default function MessagesPage({ initialUserId }: { initialUserId?: string
                 onClick={() => startConversation(user)}
                 className="w-full flex items-center gap-3 p-2.5 bg-theme-surface2 rounded-lg hover:bg-theme-border transition-colors"
               >
-                {user.avatar_url ? (
-                  <img src={user.avatar_url} alt="" className="w-9 h-9 rounded-full object-cover" />
-                ) : (
-                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-theme-primary to-theme-accent flex items-center justify-center text-white text-xs font-bold">
-                    {user.username[0]?.toUpperCase()}
-                  </div>
-                )}
                 <div className="flex-1 text-left">
                   <p className="text-sm text-theme-text font-medium">{user.username}</p>
                   <p className="text-xs text-theme-muted">{t('Уровень')} {user.level}</p>
@@ -658,13 +644,6 @@ export default function MessagesPage({ initialUserId }: { initialUserId?: string
                 onClick={() => startConversation(conv.user)}
                 className="w-full glass-surface flex items-center gap-3 p-3 bg-theme-surface/50 border border-theme-border rounded-xl hover:border-theme-primary transition-all"
               >
-                {conv.user.avatar_url ? (
-                  <img src={conv.user.avatar_url} alt="" className="w-11 h-11 rounded-full object-cover" />
-                ) : (
-                  <div className="w-11 h-11 rounded-full bg-gradient-to-br from-theme-primary to-theme-accent flex items-center justify-center text-white text-sm font-bold">
-                    {conv.user.username[0]?.toUpperCase()}
-                  </div>
-                )}
                 <div className="flex-1 min-w-0 text-left">
                   <div className="flex items-center gap-2">
                     <p className="text-sm text-theme-text font-medium truncate">{conv.user.username}</p>

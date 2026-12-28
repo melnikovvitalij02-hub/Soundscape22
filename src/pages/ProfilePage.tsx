@@ -20,7 +20,6 @@ import {
   Shield,
   Check,
   Clock,
-  ImageIcon,
   Circle,
   MessageSquare,
   ArrowLeft,
@@ -38,17 +37,6 @@ import {
   Upload,
 } from 'lucide-react';
 
-const AVATAR_OPTIONS = [
-  '/avatar-cat.webp',
-  '/avatar-robot.webp',
-  '/avatar-astronaut.webp',
-  '/avatar-music.webp',
-  '/avatar-fox.webp',
-  '/avatar-panda.webp',
-  '/avatar-dragon.webp',
-  '/avatar-ghost.webp',
-];
-
 export default function ProfilePage({
   viewUserId,
   onNavigateToProfile,
@@ -63,7 +51,6 @@ export default function ProfilePage({
   const [editing, setEditing] = useState(false);
   const [username, setUsername] = useState('');
   const [bio, setBio] = useState('');
-  const [avatarUrl, setAvatarUrl] = useState('');
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [earnedIds, setEarnedIds] = useState<Set<string>>(new Set());
   const [friends, setFriends] = useState<Profile[]>([]);
@@ -166,7 +153,6 @@ export default function ProfilePage({
     if (profile) {
       setUsername(profile.username);
       setBio(profile.bio || '');
-      setAvatarUrl(profile.avatar_url || '');
       if (profile.is_premium && profile.premium_expires_at) {
         const expired = new Date(profile.premium_expires_at).getTime() < Date.now();
         if (expired && !isGuest) {
@@ -199,7 +185,7 @@ export default function ProfilePage({
 
   const handleSave = async () => {
     try {
-      await updateProfile({ username, bio, avatar_url: avatarUrl || null });
+      await updateProfile({ username, bio });
       setEditing(false);
       showMessage(t('Профиль обновлён'));
     } catch (err: any) {
@@ -500,15 +486,6 @@ export default function ProfilePage({
 
         <div className="glass-surface bg-gradient-to-br from-theme-surface2 via-theme-surface to-theme-bg border border-theme-border rounded-2xl p-6 lg:p-8">
           <div className="flex flex-col sm:flex-row items-start gap-6">
-            <div className="shrink-0">
-              {viewedProfile.avatar_url ? (
-                <img src={viewedProfile.avatar_url} alt="" className="w-24 h-24 rounded-2xl object-cover" />
-              ) : (
-                <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-theme-primary to-theme-accent flex items-center justify-center text-white text-3xl font-bold">
-                  {viewedProfile.username[0]?.toUpperCase()}
-                </div>
-              )}
-            </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3 flex-wrap">
                 <h1 className="text-2xl font-bold text-theme-text">{viewedProfile.username}</h1>
@@ -653,15 +630,6 @@ export default function ProfilePage({
                 const author = commentAuthors[c.author_id];
                 return (
                   <div key={c.id} className="flex gap-3 p-3 bg-theme-surface2 rounded-lg">
-                    <div className="shrink-0">
-                      {author?.avatar_url ? (
-                        <img src={author.avatar_url} alt="" className="w-8 h-8 rounded-full object-cover" />
-                      ) : (
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-theme-primary to-theme-accent flex items-center justify-center text-white text-xs font-bold">
-                          {(author?.username || '?')[0]?.toUpperCase()}
-                        </div>
-                      )}
-                    </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-0.5">
                         <button
@@ -706,19 +674,6 @@ export default function ProfilePage({
       {/* Profile header */}
       <div className="glass-surface bg-gradient-to-br from-theme-surface2 via-theme-surface to-theme-bg border border-theme-border rounded-2xl p-6 lg:p-8">
         <div className="flex flex-col sm:flex-row items-start gap-6">
-          <div className="shrink-0">
-            {profile.avatar_url ? (
-              <img
-                src={profile.avatar_url}
-                alt=""
-                className="w-24 h-24 rounded-2xl object-cover"
-              />
-            ) : (
-              <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-theme-primary to-theme-accent flex items-center justify-center text-white text-3xl font-bold">
-                {profile.username[0]?.toUpperCase()}
-              </div>
-            )}
-          </div>
           <div className="flex-1 min-w-0">
             {editing ? (
               <div className="space-y-3">
@@ -728,33 +683,6 @@ export default function ProfilePage({
                   className="px-3 py-2 bg-theme-surface2 border border-theme-border rounded-lg text-theme-text text-sm focus:outline-none focus:border-theme-primary w-full max-w-xs"
                   placeholder={t('Имя пользователя')}
                 />
-                <div>
-                  <label className="text-xs font-medium text-theme-muted mb-2 flex items-center gap-1.5">
-                    <ImageIcon className="w-3.5 h-3.5" />
-                    {t('Выбрать аватар')}
-                  </label>
-                  <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 mb-3">
-                    {AVATAR_OPTIONS.map((av) => (
-                      <button
-                        key={av}
-                        onClick={() => setAvatarUrl(av)}
-                        className={`relative w-12 h-12 rounded-xl overflow-hidden border-2 transition-all ${
-                          avatarUrl === av
-                            ? 'border-theme-primary ring-2 ring-theme-primary/30 scale-105'
-                            : 'border-theme-border hover:border-theme-muted'
-                        }`}
-                      >
-                        <img src={av} alt="" className="w-full h-full object-cover" />
-                      </button>
-                    ))}
-                  </div>
-                  <input
-                    value={avatarUrl}
-                    onChange={(e) => setAvatarUrl(e.target.value)}
-                    className="px-3 py-2 bg-theme-surface2 border border-theme-border rounded-lg text-theme-text text-sm focus:outline-none focus:border-theme-primary w-full max-w-xs"
-                    placeholder={t('Или вставь ссылку на аватар')}
-                  />
-                </div>
                 <textarea
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
@@ -910,18 +838,9 @@ export default function ProfilePage({
                   onClick={() => onNavigateToProfile?.(f.id)}
                   className="w-full flex items-center gap-3 p-2 bg-theme-surface2 rounded-lg hover:bg-theme-border transition-colors text-left"
                 >
-                  <div className="relative shrink-0">
-                    {f.avatar_url ? (
-                      <img src={f.avatar_url} alt="" className="w-8 h-8 rounded-full object-cover" />
-                    ) : (
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-theme-primary to-theme-accent flex items-center justify-center text-white text-xs font-bold">
-                        {f.username[0]?.toUpperCase()}
-                      </div>
-                    )}
-                    <Circle
-                      className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 ${isRecentlyActive(f.last_seen) ? 'fill-theme-success text-theme-success' : 'fill-theme-muted text-theme-muted'} bg-theme-surface2 rounded-full`}
-                    />
-                  </div>
+                  <Circle
+                    className={`shrink-0 w-3 h-3 ${isRecentlyActive(f.last_seen) ? 'fill-theme-success text-theme-success' : 'fill-theme-muted text-theme-muted'} bg-theme-surface2 rounded-full`}
+                  />
                   <div>
                     <p className="text-sm text-theme-text">{f.username}</p>
                     <p className="text-xs text-theme-muted">
@@ -965,13 +884,6 @@ export default function ProfilePage({
                     onClick={() => onNavigateToProfile?.(u.id)}
                     className="flex items-center gap-2 text-left"
                   >
-                    {u.avatar_url ? (
-                      <img src={u.avatar_url} alt="" className="w-7 h-7 rounded-full object-cover" />
-                    ) : (
-                      <div className="w-7 h-7 rounded-full bg-gradient-to-br from-theme-primary to-theme-accent flex items-center justify-center text-white text-xs font-bold">
-                        {u.username[0]?.toUpperCase()}
-                      </div>
-                    )}
                     <span className="text-sm text-theme-text">{u.username}</span>
                   </button>
                   <div className="flex items-center gap-1">

@@ -1045,13 +1045,6 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
                     <div className="min-w-0">
                       <h3 className="text-theme-text font-semibold break-words leading-snug" title={beat.title}>{beat.title}</h3>
                       <div className="flex items-center gap-2 mt-1">
-                        {beat.creator?.avatar_url ? (
-                          <img src={beat.creator.avatar_url} alt="" className="w-5 h-5 rounded-full object-cover" />
-                        ) : (
-                          <div className="w-5 h-5 rounded-full bg-theme-primary/20 flex items-center justify-center text-theme-primary text-[10px] font-bold">
-                            {beat.creator?.username?.[0]?.toUpperCase() || '?'}
-                          </div>
-                        )}
                         <button
                           onClick={() => onNavigateToProfile?.(beat.user_id)}
                           className="text-xs text-theme-muted truncate hover:text-theme-primary bg-transparent border-none cursor-pointer"
@@ -1296,13 +1289,6 @@ export default function BeatsFeedPage({ setPage, onNavigateToMessages, onNavigat
                     <div className="space-y-2">
                       {comments.map((c) => (
                         <div key={c.id} className="flex gap-2 p-2 bg-theme-surface2 rounded-lg">
-                          {c.avatar_url ? (
-                            <img src={c.avatar_url} alt="" className="w-6 h-6 rounded-full object-cover shrink-0" />
-                          ) : (
-                            <div className="w-6 h-6 rounded-full bg-theme-primary/20 flex items-center justify-center text-theme-primary text-[10px] font-bold shrink-0">
-                              {c.username?.[0]?.toUpperCase() || '?'}
-                            </div>
-                          )}
                           <div className="min-w-0">
                             <p className="text-xs text-theme-muted">{c.username}</p>
                             <p className="text-sm text-theme-text break-words">{c.content}</p>

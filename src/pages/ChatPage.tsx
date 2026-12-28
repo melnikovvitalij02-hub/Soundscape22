@@ -2,7 +2,6 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useLocale } from '@/context/LocaleContext';
 import { supabase, checkRateLimit, type ChatMessage } from '@/lib/supabase';
-import VIPAvatar from '@/components/VIPAvatar';
 import VoiceMessagePlayer from '@/components/VoiceMessagePlayer';
 import VoiceRecordButton, { type RecordedVoice } from '@/components/VoiceRecordButton';
 import EmojiPicker from '@/components/EmojiPicker';
@@ -262,8 +261,7 @@ export default function ChatPage({ onNavigateToProfile, onNavigateToShop, onNavi
               const hasVoice = !!msg.voice_path;
               const hasContent = !!msg.content && msg.content.length > 0;
               return (
-                <div key={msg.id} className={`flex gap-2 ${isOwn ? 'flex-row-reverse' : 'flex-row'}`}>
-                  <VIPAvatar src={msg.avatar_url} alt={msg.username} size={32} isPremium={msg.is_premium} />
+                <div key={msg.id} className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}>
                   <div className={`max-w-[70%] ${isOwn ? 'items-end' : 'items-start'} flex flex-col`}>
                     <div className="flex items-baseline gap-2 mb-0.5">
                       <button

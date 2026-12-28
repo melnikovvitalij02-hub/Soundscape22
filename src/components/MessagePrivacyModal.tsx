@@ -49,7 +49,7 @@ const ACCESS_RULES: AccessRule[] = [
   },
 ];
 
-type BlockedUser = Pick<Profile, 'id' | 'username' | 'avatar_url'>;
+type BlockedUser = Pick<Profile, 'id' | 'username'>;
 type BlockedRow = { blocked_id: string; blocked: BlockedUser | null };
 
 export default function MessagePrivacyModal({ onClose }: { onClose: () => void }) {
@@ -64,7 +64,7 @@ export default function MessagePrivacyModal({ onClose }: { onClose: () => void }
     if (!profile) return;
     supabase
       .from('blocked_users')
-      .select('blocked_id, blocked:profiles!blocked_id(id, username, avatar_url)')
+      .select('blocked_id, blocked:profiles!blocked_id(id, username)')
       .eq('blocker_id', profile.id)
       .order('created_at', { ascending: false })
       .then(({ data, error: loadError }) => {

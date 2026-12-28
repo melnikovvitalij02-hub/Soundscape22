@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, type ReactNode } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { supabase, type AvatarShopItem } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase';
 import {
   Coins, Gem, Check, ShoppingBag, Sparkles, Loader2, Crown, Star,
   Package, Palette, Zap, Music, Download, Banknote, History, ArrowDownToLine,
@@ -13,7 +13,7 @@ type SamplePack = { id: string; name: string; producer_name: string; genre: stri
 type CosmeticItem = { id: string; name: string; type: 'skin' | 'frame' | 'theme' | 'effect'; price_gems: number; price_coins: number; rarity: 'common' | 'rare' | 'epic' | 'legendary'; preview_url: string | null; description: string };
 type UserCosmetic = { id: string; user_id: string; cosmetic_id: string; is_equipped: boolean; purchased_at: string };
 type BoostItem = { id: string; name: string; type: string; price_gems: number; price_coins: number; duration_hours: number; description: string };
-type TabId = 'coins' | 'samples' | 'cosmetics' | 'boosts' | 'avatars' | 'history';
+type TabId = 'coins' | 'samples' | 'cosmetics' | 'boosts' | 'history';
 
 const RARITY_STYLES: Record<string, { border: string; glow: string; badge: string; label: string }> = {
   common: { border: 'border-theme-border', glow: '', badge: 'bg-theme-surface2 text-theme-muted', label: 'Обычный' },
@@ -21,12 +21,6 @@ const RARITY_STYLES: Record<string, { border: string; glow: string; badge: strin
   epic: { border: 'border-purple-500/50', glow: 'shadow-[0_0_15px_rgba(168,85,247,0.25)]', badge: 'bg-purple-500/20 text-purple-400', label: 'Эпический' },
   legendary: { border: 'border-fuchsia-500/50', glow: 'shadow-[0_0_20px_rgba(217,70,239,0.3)]', badge: 'bg-fuchsia-500/20 text-fuchsia-400', label: 'Легендарный' },
 };
-
-const AVATAR_GRADIENTS = [
-  'from-red-500 to-purple-500', 'from-blue-500 to-cyan-500', 'from-purple-500 to-pink-500',
-  'from-green-500 to-emerald-500', 'from-violet-500 to-purple-500', 'from-indigo-500 to-purple-500',
-  'from-rose-500 to-pink-500', 'from-teal-500 to-cyan-500',
-];
 
 const TABS: { id: TabId; label: string; icon: typeof Coins }[] = [
   { id: 'coins', label: 'Монеты', icon: Coins },
@@ -94,8 +88,6 @@ export default function ShopPage() {
   const [ownedCosmetics, setOwnedCosmetics] = useState<string[]>([]);
   const [equippedCosmetics, setEquippedCosmetics] = useState<string[]>([]);
   const [boostItems, setBoostItems] = useState<BoostItem[]>([]);
-  const [avatars, setAvatars] = useState<AvatarShopItem[]>([]);
-  const [ownedAvatars, setOwnedAvatars] = useState<string[]>([]);
 
   const [loading, setLoading] = useState(false);
   const [buying, setBuying] = useState<string | null>(null);
@@ -129,13 +121,6 @@ export default function ShopPage() {
     } else if (tab === 'boosts') {
       const { data } = await supabase.from('boost_items').select('*').order('price_gems', { ascending: true });
       if (data) setBoostItems(data as BoostItem[]);
-    } else if (tab === 'avatars') {
-      const [i, o] = await Promise.all([
-        supabase.from('avatar_shop_items').select('*').order('price', { ascending: true }),
-        supabase.from('user_avatars').select('avatar_shop_item_id').eq('user_id', profile.id),
-      ]);
-      if (i.data) setAvatars(i.data as AvatarShopItem[]);
-      if (o.data) setOwnedAvatars((o.data as { avatar_shop_item_id: string }[]).map((r) => r.avatar_shop_item_id));
     }
     setLoading(false);
   }, [profile, isGuest]);
@@ -145,7 +130,7 @@ export default function ShopPage() {
   // Purchase with Gem or Coin balance via the server-side RPC. Free items
   // (price 0 in both currencies) are granted without a balance check.
   const buyWithBalance = async (
-    type: 'sample' | 'cosmetic' | 'boost' | 'avatar' | 'sticker',
+    type: 'sample' | 'cosmetic' | 'boost' | 'sticker',
     item: { id: string },
     currency: 'gem' | 'coin',
     name: string,
@@ -193,37 +178,8 @@ export default function ShopPage() {
     showMessage(t('«') + item.name + t('» установлено!'));
   };
 
-  const handleEquipAvatar = async (item: AvatarShopItem) => {
-    if (!profile || isGuest) return;
-    setEquipping(item.id);
-
-  // Используем RPC с проверкой покупки на сервере
-    const { data, error } = await supabase.rpc('equip_avatar_from_shop', {
-      p_avatar_shop_item_id: item.id,
-    });
-
-    setEquipping(null);
-
-    if (error || !data?.ok) {
-      const reason = data?.reason;
-      showMessage(
-        reason === 'not_owned' ? t('Сначала купите этот аватар') :
-        reason === 'invalid_url' ? t('Недопустимый URL аватара') :
-        reason === 'item_not_found' ? t('Аватар не найден') :
-        t('Не удалось установить аватар')
-      );
-      return;
-    }
-
-    await refreshProfile();
-    showMessage(t('Аватар установлен!'));
-  };
-
   const handleBuyBoost = (item: BoostItem, currency: 'gem' | 'coin') =>
     buyWithBalance('boost', item, currency, item.name);
-
-  const handleBuyAvatar = (item: AvatarShopItem, currency: 'gem' | 'coin') =>
-    buyWithBalance('avatar', item, currency, item.name);
 
   // Currency choice UI: two buttons when both prices exist, one otherwise.
   function BuyButtons({ id, gems, coins, onBuy, label, icon: Icon }: { id: string; gems: number; coins: number; onBuy: (c: 'gem' | 'coin') => void; label: string; icon?: typeof Coins }) {
@@ -361,33 +317,6 @@ export default function ShopPage() {
             );
           })}
         </div>
-      </div>
-    );
-    if (activeTab === 'avatars') return avatars.length === 0 ? <EmptyState icon={Crown} text={t('Магазин скоро будет пополнен')} /> : (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        {avatars.map((item, idx) => {
-          const owned = ownedAvatars.includes(item.id);
-          const equipped = profile?.avatar_url === item.image_url;
-          const r = RARITY_STYLES[item.rarity] || RARITY_STYLES.common;
-          const gradient = AVATAR_GRADIENTS[idx % AVATAR_GRADIENTS.length];
-          return (
-            <div key={item.id} className={`bg-theme-surface/50 border-2 rounded-2xl overflow-hidden glass-surface shop-card transition-all ${r.border} ${r.glow} ${equipped ? 'ring-2 ring-theme-primary' : ''}`}>
-              <div className="relative h-40 flex items-center justify-center overflow-hidden">
-                {item.image_url ? <img src={item.image_url} alt={item.name} className="w-full h-full object-cover" />
-                  : <div className={`w-full h-full bg-gradient-to-br ${gradient} flex items-center justify-center`}><Crown className="w-16 h-16 text-white/80" /></div>}
-                <RarityBadge rarity={item.rarity} legendary={item.rarity === 'legendary'} />
-                {equipped && <EquippedBadge />}
-              </div>
-              <div className="p-4">
-                <h3 className="text-theme-text font-bold text-base mb-1">{item.name}</h3>
-                <div className="mb-4"><DualPrice gems={item.price_gems} coins={item.price_coins ?? 0} /></div>
-                {owned ? (equipped ? <OwnedBadge label={t('Установлен')} />
-                  : <EquipBtn onClick={() => handleEquipAvatar(item)} equippingId={equipping} id={item.id} />)
-                  : <BuyButtons id={item.id} gems={item.price_gems} coins={item.price_coins ?? 0} onBuy={(c) => handleBuyAvatar(item, c)} label={t('Купить')} icon={Crown} />}
-              </div>
-            </div>
-          );
-        })}
       </div>
     );
     return null;

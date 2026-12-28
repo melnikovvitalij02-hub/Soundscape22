@@ -1539,14 +1539,14 @@ body::after {
   width: 32px;
   height: 32px;
   border-radius: 2px;
-  background-image: url('/images/logo.png');
+  background-image: url('/images/logo-new.png');
   background-repeat: no-repeat;
   background-size: contain;
   background-position: center;
 }
 [data-theme="light"] .logo-badge {
   box-shadow: none;
-  filter: invert(1);
+  filter: none;
 }
 
 .dropdown { position: relative; }

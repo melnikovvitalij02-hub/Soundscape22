@@ -428,13 +428,6 @@ function CommunityDetail({
               <div className="space-y-2">
                 {members.map((m) => (
                   <div key={m.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-theme-surface2/50 transition-colors">
-                    {m.avatar_url ? (
-                      <img src={m.avatar_url} alt="" className="w-8 h-8 rounded-full object-cover" />
-                    ) : (
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-theme-primary to-theme-accent flex items-center justify-center text-white text-xs font-bold">
-                        {m.username?.[0]?.toUpperCase() || '?'}
-                      </div>
-                    )}
                     <span className="text-theme-text text-sm font-medium flex-1 truncate">
                       {m.username}
                       {m.id === currentUserId && (

@@ -307,13 +307,6 @@ export default function BeatMarketplacePage() {
           </div>
 
           <div className="flex items-center gap-2">
-            {listing.seller?.avatar_url ? (
-              <img src={listing.seller.avatar_url} alt={listing.seller.username} className="w-6 h-6 rounded-full object-cover" />
-            ) : (
-              <div className="w-6 h-6 rounded-full bg-theme-primary/30 flex items-center justify-center text-xs text-theme-text">
-                {listing.seller?.username?.[0]?.toUpperCase() ?? '?'}
-              </div>
-            )}
             <span className="text-sm text-theme-muted truncate">{listing.seller?.username ?? t('Неизвестно')}</span>
           </div>
 

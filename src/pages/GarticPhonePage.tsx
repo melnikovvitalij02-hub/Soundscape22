@@ -658,13 +658,6 @@ export default function GarticPhonePage() {
           <div className="space-y-2">
             {players.map((p) => (
               <div key={p.id} className="flex items-center gap-3 p-2 rounded-lg bg-theme-surface2/50">
-                {p.avatar_url ? (
-                  <img src={p.avatar_url} alt="" className="w-8 h-8 rounded-full object-cover" />
-                ) : (
-                  <div className="w-8 h-8 rounded-full bg-theme-primary/20 flex items-center justify-center text-xs font-bold text-theme-primary">
-                    {p.username[0]?.toUpperCase()}
-                  </div>
-                )}
                 <span className="flex-1 text-theme-text text-sm">{p.username}</span>
                 {p.user_id === room.host_id && (
                   <span className="text-xs px-2 py-0.5 bg-theme-warning/20 text-theme-warning rounded-full">{t('Хост')}</span>

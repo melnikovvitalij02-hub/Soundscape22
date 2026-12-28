@@ -47,11 +47,9 @@ export default function StreamsPage() {
             <div className="relative aspect-video bg-theme-surface2 flex items-center justify-center overflow-hidden">
               <div className="absolute inset-0 bg-gradient-to-br from-purple-500/20 via-theme-surface2 to-theme-surface2" />
               <div className="relative flex flex-col items-center gap-3">
-                <img
-                  src={channel.avatar}
-                  alt={channel.name}
-                  className="w-20 h-20 rounded-full border-2 border-purple-500/40 group-hover:scale-105 transition-transform"
-                />
+                <div className="w-20 h-20 rounded-full border-2 border-purple-500/40 bg-theme-surface flex items-center justify-center text-theme-primary group-hover:scale-105 transition-transform">
+                  <Tv className="w-8 h-8" />
+                </div>
                 <div className="w-14 h-14 rounded-full bg-purple-500/90 flex items-center justify-center group-hover:bg-purple-600 transition-colors">
                   <Play className="w-6 h-6 text-white fill-white" />
                 </div>
@@ -66,11 +64,9 @@ export default function StreamsPage() {
             {/* Card body */}
             <div className="p-4 space-y-2">
               <div className="flex items-center gap-3">
-                <img
-                  src={channel.avatar}
-                  alt={channel.name}
-                  className="w-9 h-9 rounded-full shrink-0"
-                />
+                <div className="w-9 h-9 rounded-full shrink-0 bg-theme-primary-bg flex items-center justify-center text-theme-primary">
+                  <Tv className="w-4 h-4" />
+                </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-theme-text text-sm font-medium truncate">{channel.title}</p>
                   <p className="text-theme-muted text-xs truncate">{channel.name}</p>
@@ -117,7 +113,9 @@ function StreamViewerModal({
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-theme-border">
           <div className="flex items-center gap-3 min-w-0">
-            <img src={channel.avatar} alt={channel.name} className="w-9 h-9 rounded-full shrink-0" />
+            <div className="w-9 h-9 rounded-full shrink-0 bg-theme-primary-bg flex items-center justify-center text-theme-primary">
+              <Tv className="w-4 h-4" />
+            </div>
             <div className="min-w-0">
               <p className="text-theme-text text-sm font-medium truncate">{channel.title}</p>
               <p className="text-theme-muted text-xs truncate flex items-center gap-1.5">

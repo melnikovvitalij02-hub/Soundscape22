@@ -188,17 +188,9 @@ export default function StoriesPage() {
                 <div className="relative">
                   <div className="w-16 h-16 rounded-full p-[2.5px] bg-gradient-to-tr from-theme-primary via-theme-accent to-theme-primary">
                     <div className="w-full h-full rounded-full p-[2px] bg-theme-bg">
-                      {g.avatar_url ? (
-                        <img
-                          src={g.avatar_url}
-                          alt={g.username}
-                          className="w-full h-full rounded-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full rounded-full bg-theme-surface2 flex items-center justify-center text-theme-muted text-lg font-bold">
-                          {g.username?.[0]?.toUpperCase() || '?'}
-                        </div>
-                      )}
+                      <div className="w-full h-full rounded-full bg-theme-surface2 flex items-center justify-center text-theme-muted text-lg font-bold">
+                        {g.username?.[0]?.toUpperCase() || '?'}
+                      </div>
                     </div>
                   </div>
                   {g.user_id === profile?.id && (
@@ -712,13 +704,6 @@ function StoryViewer({
       {/* Header */}
       <div className="absolute top-8 left-4 right-4 flex items-center justify-between z-20 mt-3">
         <div className="flex items-center gap-2">
-          {group.avatar_url ? (
-            <img src={group.avatar_url} alt="" className="w-8 h-8 rounded-full object-cover" />
-          ) : (
-            <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white text-sm font-bold">
-              {group.username?.[0]?.toUpperCase() || '?'}
-            </div>
-          )}
           <span className="text-white text-sm font-medium">{group.username}</span>
         </div>
         <button onClick={onClose} className="text-white/80 hover:text-white">

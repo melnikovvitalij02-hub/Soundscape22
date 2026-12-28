@@ -30,17 +30,14 @@ type ThemeContextType = {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeId>(() => {
-    const saved = localStorage.getItem('soundscape-theme') as ThemeId | null;
-    return saved || 'night';
-  });
+  const [theme, setThemeState] = useState<ThemeId>('night');
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('soundscape-theme', theme);
   }, [theme]);
 
-  const setTheme = (t: ThemeId) => setThemeState(t);
+  const setTheme = (_t: ThemeId) => setThemeState('night');
   const info = THEMES.find((t) => t.id === theme);
   const isDark = info ? info.isDark : true;
 

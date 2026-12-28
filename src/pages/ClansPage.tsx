@@ -479,13 +479,6 @@ export default function ClansPage() {
               <div className="space-y-2">
                 {members.map((m) => (
                   <div key={m.id} className="flex items-center gap-3 p-2 bg-theme-surface2 rounded-lg">
-                    {m.profile?.avatar_url ? (
-                      <img src={m.profile.avatar_url} alt="" className="w-8 h-8 rounded-full object-cover" />
-                    ) : (
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-theme-primary to-theme-accent flex items-center justify-center text-white text-xs font-bold">
-                        {m.profile?.username?.[0]?.toUpperCase() || '?'}
-                      </div>
-                    )}
                     <div className="flex-1 min-w-0">
                       <p className="text-sm text-theme-text truncate">
                         {m.profile?.username || t('Аноним')}
