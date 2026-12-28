@@ -112,7 +112,8 @@ export default function AuthScreen() {
       <div className="relative w-full max-w-md z-10">
         {/* Logo + heading */}
         <div className="text-center mb-8 flex flex-col items-center">
-          <img src="/images/logo.png" alt="Soundscape" className="w-48 h-48 mb-5 object-contain" />
+          <img src="/images/IMG_20261228_125716_463.jpg" alt="Soundscape" className="w-44 h-44 mb-4 rounded-[28px] object-cover shadow-[0_0_42px_rgba(var(--color-primary-rgb),0.45)]" />
+          <h1 className="text-3xl font-extrabold tracking-tight text-theme-primary">Soundscape <span className="text-theme-primary-text">Pro</span></h1>
           <p className="text-[16px] text-theme-muted mt-2.5 max-w-[90%]">
             {t('Музыкальная социальная платформа — создавай, делись, играй')}
           </p>

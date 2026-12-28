@@ -105,7 +105,7 @@ const navGroups: { label: string; icon: typeof Rocket; items: { id: Page; label:
     label: 'Игры',
     icon: Gamepad2,
     items: [
-      { id: 'games', label: 'Аркады', icon: Gamepad2 },
+      { id: 'games', label: 'Gartic Sound', icon: Gamepad2 }
     ],
   },
   {

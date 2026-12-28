@@ -76,10 +76,6 @@ export default function Header({
         >
           <Music className="w-5 h-5" />
         </button>
-        <button className="logo" onClick={() => setPage('home')} aria-label="Soundscape — главная">
-          <span className="logo-badge" role="img" aria-label="Soundscape" />
-        </button>
-
         {/* Theme dropdown */}
         <div ref={themeRef} className={`dropdown ${themeOpen ? 'open' : ''}`}>
           <button
